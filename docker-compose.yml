@@ -3,8 +3,10 @@ services:
     build: .
     container_name: dugun_web
     restart: unless-stopped
-    ports:
-      - "3000:80"
+    # Coolify domaini Traefik üzerinden bu porta yönlendirir (host'a public açılmaz).
+    # Lokal test için: docker compose -f docker-compose.yml -f <(echo 'services:{web:{ports:["3000:80"]}}') up
+    expose:
+      - "80"
     environment:
       DB_HOST: db
       DB_PORT: 3306
@@ -12,7 +14,7 @@ services:
       DB_USER: ${DB_USER:-dugunuser}
       DB_PASS: ${DB_PASS:-guclu-sifre-degistir}
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
-      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      SITE_URL: ${SITE_URL:-https://www.designfactoryyy.com}
       CONTACT_EMAIL: ${CONTACT_EMAIL:-}
       SMTP_HOST: ${SMTP_HOST:-}
       SMTP_USER: ${SMTP_USER:-}
@@ -20,7 +22,7 @@ services:
       SMTP_PORT: ${SMTP_PORT:-587}
       SMTP_FROM: ${SMTP_FROM:-}
     volumes:
-      # Kalıcı görseller — Coolify'da Volume olarak tanımla
+      # Kalıcı görseller — Coolify'da Storage/Volume olarak kalır
       - uploads_data:/var/www/html/uploads
     depends_on:
       db:
@@ -36,13 +38,15 @@ services:
       MYSQL_PASSWORD: ${DB_PASS:-guclu-sifre-degistir}
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:-root-sifre-degistir}
     volumes:
+      # Kalıcı veritabanı — şema uygulama tarafından ilk açılışta kurulur (ensure_schema)
       - db_data:/var/lib/mysql
-      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASS:-root-sifre-degistir}"]
       interval: 10s
       timeout: 5s
       retries: 10
+      # İlk açılışta MySQL başlatması zaman alır; bu süredeki hatalar sayılmaz
+      start_period: 90s
 
 volumes:
   uploads_data:

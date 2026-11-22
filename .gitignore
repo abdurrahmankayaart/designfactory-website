@@ -20,3 +20,6 @@ Thumbs.db
 # Geçici
 *.log
 tmp/
+
+# Canli ortam gizli bilgileri
+DEPLOY-SECRETS.txt
