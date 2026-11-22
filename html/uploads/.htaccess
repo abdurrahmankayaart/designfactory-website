@@ -1,0 +1,5 @@
+# Yüklenen klasöründe PHP/script çalıştırmayı engelle (güvenlik)
+php_flag engine off
+<FilesMatch "\.(php|phtml|phar|cgi|pl|py|sh)$">
+  Require all denied
+</FilesMatch>

@@ -1,0 +1,51 @@
+services:
+  web:
+    build: .
+    container_name: dugun_web
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_NAME: ${DB_NAME:-dugundb}
+      DB_USER: ${DB_USER:-dugunuser}
+      DB_PASS: ${DB_PASS:-guclu-sifre-degistir}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      SITE_URL: ${SITE_URL:-http://localhost:3000}
+      CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_FROM: ${SMTP_FROM:-}
+    volumes:
+      # Kalıcı görseller — Coolify'da Volume olarak tanımla
+      - uploads_data:/var/www/html/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.0
+    container_name: dugun_db
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME:-dugundb}
+      MYSQL_USER: ${DB_USER:-dugunuser}
+      MYSQL_PASSWORD: ${DB_PASS:-guclu-sifre-degistir}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:-root-sifre-degistir}
+    volumes:
+      - db_data:/var/lib/mysql
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASS:-root-sifre-degistir}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  uploads_data:
+    driver: local
+  db_data:
+    driver: local

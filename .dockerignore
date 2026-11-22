@@ -1,0 +1,9 @@
+.git
+.env
+.env.local
+html/uploads/*
+!html/uploads/.gitkeep
+!html/uploads/.htaccess
+html/vendor/
+*.log
+.DS_Store
