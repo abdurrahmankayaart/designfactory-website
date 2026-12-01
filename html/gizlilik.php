@@ -13,9 +13,8 @@ $phone = get_setting('phone', '');
   <title>Gizlilik &amp; KVKK — <?= e($siteName) ?></title>
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="<?= e(SITE_URL) ?>/gizlilik.php">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Mulish:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Hanken+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css?v=<?= ASSET_VER ?>">
   <style>
     .legal{max-width:820px;margin:0 auto;padding:7rem 0 5rem}

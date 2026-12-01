@@ -1,14 +1,25 @@
-// ── Hero yükleme animasyonu ──
+// ── Yükleme animasyonu ──
 requestAnimationFrame(() => document.body.classList.add('loaded'));
 
-// ── Nav: katı arka plan + aşağı kaydırınca gizle, yukarı çıkınca göster ──
+// ── Canlı saat (İstanbul) ──
+const clock = document.getElementById('clock');
+function tick() {
+  if (!clock) return;
+  try {
+    clock.textContent = new Intl.DateTimeFormat('tr-TR', {
+      hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Istanbul'
+    }).format(new Date());
+  } catch (e) { clock.textContent = new Date().toTimeString().slice(0, 5); }
+}
+tick(); setInterval(tick, 10000);
+
+// ── Nav: katı arka plan + gizle/göster ──
 const nav = document.getElementById('nav');
 let lastY = 0;
 window.addEventListener('scroll', () => {
   const y = window.scrollY;
-  nav.classList.toggle('scrolled', y > 40);
-  if (y > 140 && y > lastY) nav.classList.add('hide');
-  else nav.classList.remove('hide');
+  nav.classList.toggle('solid', y > 40);
+  if (y > 160 && y > lastY) nav.classList.add('hide'); else nav.classList.remove('hide');
   lastY = y;
 }, { passive: true });
 
@@ -23,6 +34,37 @@ const io = new IntersectionObserver((entries) => {
   entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } });
 }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
 document.querySelectorAll('.rv').forEach(el => io.observe(el));
+
+// ── İŞLER showcase karuseli (kategori) ──
+const cats = [...document.querySelectorAll('.work-cat')];
+const wsImg = document.getElementById('wsImg');
+const wsPh = document.getElementById('wsPh');
+const wfLabel = document.getElementById('wfLabel');
+let wi = 0;
+function showCat(i) {
+  if (!cats.length) return;
+  wi = (i + cats.length) % cats.length;
+  cats.forEach(c => c.classList.remove('active'));
+  const btn = cats[wi];
+  btn.classList.add('active');
+  const img = btn.dataset.img;
+  const label = btn.textContent.replace(/^\s*\d+\s*/, '').trim();
+  if (wfLabel) wfLabel.textContent = label;
+  if (img) {
+    wsImg.src = img; wsImg.classList.remove('show'); wsImg.style.display = '';
+    void wsImg.offsetWidth; wsImg.classList.add('show');
+    if (wsPh) wsPh.style.display = 'none';
+  } else {
+    wsImg.classList.remove('show'); wsImg.style.display = 'none';
+    if (wsPh) wsPh.style.display = '';
+  }
+}
+cats.forEach((c, i) => c.addEventListener('click', () => showCat(i)));
+document.getElementById('workPrev')?.addEventListener('click', () => showCat(wi - 1));
+document.getElementById('workNext')?.addEventListener('click', () => showCat(wi + 1));
+// İlk aktif kategoriyi (görseli olan) seç
+const firstWithImg = cats.findIndex(c => c.dataset.img);
+if (firstWithImg > 0) showCat(firstWithImg);
 
 // ── Galeri filtresi ──
 const chips = document.querySelectorAll('.g-filter button');
@@ -42,8 +84,7 @@ function openLb(el) {
   visible = [...items].filter(i => i.style.display !== 'none');
   idx = Math.max(0, visible.indexOf(el));
   lbImg.src = visible[idx]?.dataset.full || '';
-  lb.classList.add('open');
-  document.body.style.overflow = 'hidden';
+  lb.classList.add('open'); document.body.style.overflow = 'hidden';
 }
 function closeLb() { lb.classList.remove('open'); document.body.style.overflow = ''; }
 function step(n) { idx = (idx + n + visible.length) % visible.length; lbImg.src = visible[idx]?.dataset.full || ''; }

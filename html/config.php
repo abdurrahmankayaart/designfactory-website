@@ -10,7 +10,7 @@ define('DB_PASS', getenv('DB_PASS') ?: 'guclu-sifre-degistir');
 define('ADMIN_PASSWORD', getenv('ADMIN_PASSWORD') ?: 'admin123');
 define('SITE_URL', rtrim(getenv('SITE_URL') ?: 'http://localhost:3000', '/'));
 define('UPLOAD_DIR', __DIR__ . '/uploads');
-define('ASSET_VER', '4');  // tüm sayfalarda tek cache-busting sürümü
+define('ASSET_VER', '10');  // tüm sayfalarda tek cache-busting sürümü
 
 // ── Galeri / hizmet kategorileri (slug => Görünen ad) ──────────
 const CATEGORIES = [
@@ -71,6 +71,21 @@ function ensure_schema(): void {
             }
         }
     }
+
+    // Eklemeli migrasyon — blog tablosu (mevcut kurulumlara da ekler, idempotent)
+    try {
+        db()->exec("CREATE TABLE IF NOT EXISTS posts (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(200) NOT NULL,
+            slug VARCHAR(220) NOT NULL UNIQUE,
+            excerpt VARCHAR(400) DEFAULT '',
+            content MEDIUMTEXT,
+            image VARCHAR(255) DEFAULT '',
+            published TINYINT(1) DEFAULT 1,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_pub (published)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    } catch (Throwable $e) { error_log('posts migrasyon: ' . $e->getMessage()); }
 }
 
 // ── Ayar okuma/yazma ───────────────────────────────────────────
@@ -109,6 +124,15 @@ function slugify(string $text): string {
 // Telefonu sadece rakam+ olarak döndür (tel: linki)
 function phone_raw(string $v): string { return preg_replace('/[^0-9+]/', '', $v); }
 
+// Blog yazısı URL'i (temiz: /blog/<slug>)
+function post_url(string $slug): string { return '/blog/' . rawurlencode($slug); }
+
+// Metinden kısa özet üret
+function excerpt_of(string $text, int $len = 160): string {
+    $t = trim(preg_replace('/\s+/', ' ', strip_tags($text)));
+    return mb_strlen($t) > $len ? mb_substr($t, 0, $len) . '…' : $t;
+}
+
 // WhatsApp linki (sadece rakamlar)
 function whatsapp_link(string $text = ''): string {
     $num = preg_replace('/\D+/', '', get_setting('whatsapp', ''));
@@ -116,6 +140,42 @@ function whatsapp_link(string $text = ''): string {
     $url = 'https://wa.me/' . $num;
     if ($text) $url .= '?text=' . rawurlencode($text);
     return $url;
+}
+
+// ── Sosyal medya kanalları (ayarlarda dolu olanlar) ────────────
+function social_channels(): array {
+    $out = [];
+    if ($ig = ig_handle(get_setting('instagram', ''))) {
+        $out[] = ['type'=>'instagram', 'url'=>'https://instagram.com/'.$ig, 'label'=>'@'.$ig];
+    }
+    $wa = preg_replace('/\D+/', '', get_setting('whatsapp', ''));
+    if ($wa) $out[] = ['type'=>'whatsapp', 'url'=>whatsapp_link('Merhaba, etkinlik tasarımı için bilgi almak istiyorum.'), 'label'=>'WhatsApp'];
+    // Opsiyonel — admin panelinden doldurulabilir
+    if ($fb = trim(get_setting('facebook', ''))) {
+        $url = preg_match('~^https?://~', $fb) ? $fb : 'https://facebook.com/'.ltrim($fb,'@/');
+        $out[] = ['type'=>'facebook', 'url'=>$url, 'label'=>'Facebook'];
+    }
+    if ($tk = trim(get_setting('tiktok', ''))) {
+        $url = preg_match('~^https?://~', $tk) ? $tk : 'https://tiktok.com/@'.ltrim($tk,'@/');
+        $out[] = ['type'=>'tiktok', 'url'=>$url, 'label'=>'TikTok'];
+    }
+    if ($yt = trim(get_setting('youtube', ''))) {
+        $url = preg_match('~^https?://~', $yt) ? $yt : 'https://youtube.com/@'.ltrim($yt,'@/');
+        $out[] = ['type'=>'youtube', 'url'=>$url, 'label'=>'YouTube'];
+    }
+    return $out;
+}
+
+// Sosyal medya ikonu (inline SVG)
+function social_svg(string $type): string {
+    return match ($type) {
+        'instagram' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg>',
+        'whatsapp'  => '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M.057 24l1.687-6.163a11.87 11.87 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.82 9.82 0 001.5 5.245l-.999 3.648 3.998-1.001zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.074-.149-.669-1.611-.916-2.206-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>',
+        'facebook'  => '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M13.5 22v-8h2.6l.4-3h-3V9.1c0-.9.3-1.5 1.6-1.5H17V4.9c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V11H7.7v3h2.6v8z"/></svg>',
+        'tiktok'    => '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.1 2h-2.8v12.4a2.3 2.3 0 11-2.3-2.3c.2 0 .4 0 .6.1V9.3a5.3 5.3 0 00-.6 0A5.2 5.2 0 1016.2 14.4V8.1a7 7 0 004.1 1.3V6.6a4.1 4.1 0 01-4.2-4.6z"/></svg>',
+        'youtube'   => '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23 7.5c-.3-1.1-1-1.9-2.1-2.2C19 5 12 5 12 5s-7 0-8.9.3C2 5.6 1.3 6.4 1 7.5.5 9.3.5 12 .5 12s0 2.7.5 4.5c.3 1.1 1 1.9 2.1 2.2C5 19 12 19 12 19s7 0 8.9-.3c1.1-.3 1.8-1.1 2.1-2.2.5-1.8.5-4.5.5-4.5s0-2.7-.5-4.5zM9.8 15.3V8.7l5.7 3.3z"/></svg>',
+        default     => '',
+    };
 }
 
 // Instagram kullanıcı adını URL / @handle'dan normalize et

@@ -30,17 +30,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Yönetim Girişi</title>
   <meta name="robots" content="noindex,nofollow">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Mulish:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css?v=<?= ASSET_VER ?>">
 </head>
 <body class="admin-body">
 <div class="admin-login">
   <div class="login-box">
-    <div style="font-size:2.2rem;margin-bottom:.4rem">🔐</div>
-    <h1>Yönetim Paneli</h1>
-    <p class="login-sub"><?= e(get_setting('site_name', 'Düğün Organizasyon')) ?></p>
+    <img src="/img/logo-dark.png?v=<?= ASSET_VER ?>" alt="<?= e(get_setting('site_name','Design Factory')) ?>" style="height:50px;width:auto;margin:0 auto 1rem">
+    <p class="login-sub">Yönetim Paneli</p>
     <?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
     <form method="POST">
       <?= csrf_field() ?>

@@ -47,6 +47,19 @@ CREATE TABLE IF NOT EXISTS messages (
     INDEX idx_read (is_read)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ── Blog yazıları ──────────────────────────────────────────────
+CREATE TABLE IF NOT EXISTS posts (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    title      VARCHAR(200) NOT NULL,
+    slug       VARCHAR(220) NOT NULL UNIQUE,
+    excerpt    VARCHAR(400) DEFAULT '',
+    content    MEDIUMTEXT,
+    image      VARCHAR(255) DEFAULT '',
+    published  TINYINT(1) DEFAULT 1,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_pub (published)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ── Varsayılan ayarlar ─────────────────────────────────────────
 INSERT IGNORE INTO settings (`key`,`value`) VALUES
 ('site_name',      'Design Factory'),
@@ -60,6 +73,9 @@ INSERT IGNORE INTO settings (`key`,`value`) VALUES
 ('whatsapp',       '905469700641'),
 ('email',          ''),
 ('instagram',      'designfactoryy'),
+('facebook',       ''),
+('tiktok',         ''),
+('youtube',        ''),
 ('address',        'Levent / İstanbul'),
 ('working_hours',  'Her gün 09:00 – 20:00'),
 ('maps_embed',     ''),

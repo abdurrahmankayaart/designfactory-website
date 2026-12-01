@@ -29,15 +29,14 @@ function admin_header(string $title): void {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title><?= e($title) ?> — Yönetim</title>
   <meta name="robots" content="noindex,nofollow">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Mulish:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css?v=<?= ASSET_VER ?>">
 </head>
 <body class="admin-body">
 <div class="admin-mobile-top">
   <button id="sbToggle" aria-label="Menü"><span></span><span></span><span></span></button>
-  <strong style="font-family:var(--serif)"><?= e($name) ?></strong>
+  <img src="/img/logo-light.png?v=<?= ASSET_VER ?>" alt="<?= e($name) ?>" style="height:26px;width:auto">
 </div>
 <div class="admin-overlay" id="sbOverlay"></div>
 <div class="admin-layout">

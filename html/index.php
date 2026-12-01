@@ -20,7 +20,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'contact
         db()->prepare('INSERT INTO messages (name,phone,email,event_type,event_date,message) VALUES (?,?,?,?,?,?)')
             ->execute([mb_substr($name,0,120), mb_substr($phone,0,40), mb_substr($email,0,190),
                        mb_substr($etype,0,60), mb_substr($edate,0,30), mb_substr($msg,0,2000)]);
-        $site = get_setting('site_name', 'Atelier');
+        $site = get_setting('site_name', 'Design Factory');
         $body = "<h3>Yeni teklif talebi — $site</h3><ul>"
               . "<li><b>Ad:</b> " . e($name) . "</li><li><b>Telefon:</b> " . e($phone) . "</li>"
               . "<li><b>E-posta:</b> " . e($email) . "</li><li><b>Organizasyon:</b> " . e($etype) . "</li>"
@@ -31,12 +31,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'contact
     }
 }
 
-$siteName = get_setting('site_name', 'Düğün Organizasyon');
+$siteName = get_setting('site_name', 'Design Factory');
 $tagline  = get_setting('site_tagline', '');
 $services = db()->query('SELECT * FROM services ORDER BY sort_order, id')->fetchAll();
 $gallery  = db()->query('SELECT * FROM gallery ORDER BY featured DESC, sort_order, id DESC')->fetchAll();
+try { $blogPosts = db()->query('SELECT * FROM posts WHERE published=1 ORDER BY created_at DESC, id DESC LIMIT 3')->fetchAll(); }
+catch (Throwable) { $blogPosts = []; }
+
+$faqs = [
+  ['Hangi şehir ve mekanlarda hizmet veriyorsunuz?', 'İstanbul başta olmak üzere düğün salonları, oteller, kır bahçeleri ve açık alanlarda kurulum yapıyoruz. Biz bir mekan değil, mekanınıza gelen tasarım ekibiyiz.'],
+  ['Fiyatlar nasıl belirleniyor?', 'Fiyat; etkinlik türü, konsept, davetli sayısı ve seçilen dekor kapsamına göre kişiye özel çıkarılır. Ücretsiz keşif sonrası net bir teklif sunuyoruz.'],
+  ['Ne kadar önceden görüşmeliyiz?', 'Yoğun sezonda tarihler hızla dolduğu için 1–3 ay önceden iletişime geçmenizi öneririz. Yine de kısa sürede de çözüm üretebiliyoruz.'],
+  ['Kurulum ve söküm size mi ait?', 'Evet. Etkinlikten önce tüm kurulumu biz yapıyor, etkinlik bitiminde sökümü de biz üstleniyoruz. Siz yalnızca anın tadını çıkarıyorsunuz.'],
+  ['Sadece tek bir bölümü (ör. sahne) yaptırabilir miyim?', 'Elbette. Komple organizasyon da yapıyoruz; yalnızca arka plan, sahne, masa dekoru veya zemin gibi tek bir kalemi de üstlenebiliyoruz.'],
+];
 $usedCats = [];
-foreach ($gallery as $g) $usedCats[$g['category']] = true;
+$catFirst = [];           // kategori -> ilk görsel (showcase için)
+foreach ($gallery as $g) {
+    $usedCats[$g['category']] = true;
+    if (!isset($catFirst[$g['category']])) $catFirst[$g['category']] = $g['image'];
+}
 $heroImg = '';
 foreach ($gallery as $g) { if ($g['featured']) { $heroImg = $g['image']; break; } }
 if (!$heroImg && $gallery) $heroImg = $gallery[0]['image'];
@@ -47,20 +61,24 @@ $waNum = preg_replace('/\D+/', '', get_setting('whatsapp', ''));
 $addr  = get_setting('address', '');
 $mapEmbed = get_setting('maps_embed', '');
 
-// Hero başlığını editoryal yığın için ~3 satıra böl
-$ht = get_setting('hero_title', 'Unutulmayacak Bir Gün Tasarlıyoruz');
+// Marka monogramı (DF)
+$mono = '';
+foreach (preg_split('/\s+/', trim($siteName)) as $w) { if ($w!=='') $mono .= mb_strtoupper(mb_substr($w,0,1)); }
+$mono = mb_substr($mono, 0, 2) ?: 'DF';
+
+// Hero başlığı — ~3 satır
+$ht = get_setting('hero_title', 'Hayalinizdeki Etkinliği Tasarlıyoruz');
 $words = preg_split('/\s+/', trim($ht));
-$n = count($words); $lines = [];
-if ($n <= 2) { $lines = [implode(' ', $words)]; }
-else { $per = (int)ceil($n/3); $lines = array_map(fn($c)=>implode(' ',$c), array_chunk($words, max(1,$per))); }
+$n = count($words);
+$lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), array_chunk($words, (int)ceil($n/3)));
 ?>
 <!DOCTYPE html>
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title><?= e($siteName) ?> — <?= e($tagline ?: 'Düğün Dekor Stüdyosu') ?></title>
-  <meta name="description" content="<?= e(get_setting('hero_subtitle','Arka plan, sahne, zemin, masa ve sandalye dekorundan ışık ve çiçek süslemeye düğün dekor stüdyosu.')) ?>">
+  <title><?= e($siteName) ?> — <?= e($tagline ?: 'Etkinlik Tasarım Stüdyosu') ?></title>
+  <meta name="description" content="<?= e(get_setting('hero_subtitle','Düğün, nişan ve özel davetleriniz için anahtar teslim etkinlik tasarımı.')) ?>">
   <link rel="canonical" href="<?= e(SITE_URL) ?>/">
   <meta property="og:title" content="<?= e($siteName) ?> — <?= e($tagline) ?>">
   <meta property="og:description" content="<?= e(get_setting('hero_subtitle','')) ?>">
@@ -71,82 +89,53 @@ else { $per = (int)ceil($n/3); $lines = array_map(fn($c)=>implode(' ',$c), array
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="<?= e($siteName) ?> — <?= e($tagline) ?>">
-  <meta name="twitter:description" content="<?= e(get_setting('hero_subtitle','')) ?>">
   <meta name="twitter:image" content="<?= e(SITE_URL) ?>/og-image.jpg?v=<?= ASSET_VER ?>">
-  <meta name="theme-color" content="#F7F2EA">
-  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="/favicon.svg">
-  <script type="application/ld+json">
-  <?= json_encode([
-    '@context' => 'https://schema.org',
-    '@type' => 'LocalBusiness',
-    'name' => $siteName,
-    'description' => get_setting('hero_subtitle',''),
-    'url' => SITE_URL . '/',
-    'image' => SITE_URL . '/og-image.jpg',
-    'telephone' => $phone,
-    'email' => get_setting('email','') ?: null,
-    'address' => ['@type' => 'PostalAddress', 'addressLocality' => $addr, 'addressCountry' => 'TR'],
-    'areaServed' => 'İstanbul',
-    'priceRange' => '₺₺₺',
-    'sameAs' => $ig ? ['https://instagram.com/' . $ig] : [],
-  ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) ?>
-  </script>
+  <meta name="theme-color" content="#E4E4EC">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Mulish:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400..600&family=Hanken+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css?v=<?= ASSET_VER ?>">
+  <script type="application/ld+json">
+  <?= json_encode([
+    '@context'=>'https://schema.org','@type'=>'LocalBusiness','name'=>$siteName,
+    'description'=>get_setting('hero_subtitle',''),'url'=>SITE_URL.'/','image'=>SITE_URL.'/og-image.jpg',
+    'telephone'=>$phone,'email'=>get_setting('email','') ?: null,
+    'address'=>['@type'=>'PostalAddress','addressLocality'=>$addr,'addressCountry'=>'TR'],
+    'areaServed'=>'İstanbul','priceRange'=>'₺₺₺','sameAs'=>$ig?['https://instagram.com/'.$ig]:[],
+  ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) ?>
+  </script>
+  <script type="application/ld+json">
+  <?= json_encode([
+    '@context'=>'https://schema.org','@type'=>'FAQPage',
+    'mainEntity'=>array_map(fn($f)=>[
+      '@type'=>'Question','name'=>$f[0],
+      'acceptedAnswer'=>['@type'=>'Answer','text'=>$f[1]],
+    ], $faqs),
+  ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
+  </script>
   <?= ga_snippet() ?>
 </head>
 <body>
 
 <!-- ── Nav ── -->
-<nav class="nav" id="nav">
-  <div class="wrap nav-in">
-    <a href="#top" class="brand"><?= e($siteName) ?><?php if($tagline):?><small><?= e(mb_substr($tagline,0,38)) ?></small><?php endif;?></a>
-    <button class="nav-toggle" id="navToggle" aria-label="Menü"><span></span><span></span><span></span></button>
-    <div class="nav-links" id="navLinks">
-      <a href="#hizmetler">Hizmetler</a>
-      <a href="#galeri">Galeri</a>
-      <a href="#hakkimizda">Stüdyo</a>
-      <a href="#iletisim">İletişim</a>
-      <a href="#iletisim" class="navcta">Teklif Al</a>
-    </div>
-  </div>
-</nav>
+<?php include __DIR__ . '/partials/nav.php'; ?>
 
 <!-- ── Hero ── -->
 <header class="hero" id="top">
-  <div class="wrap hero-grid">
-    <div class="hero-in">
-      <span class="kicker"><span class="num">(00)</span> <?= e($tagline ?: 'Etkinlik Tasarımı & Organizasyonu') ?></span>
-      <h1>
-        <?php foreach ($lines as $ln): ?><span class="ln"><span><?= e($ln) ?></span></span><?php endforeach; ?>
-      </h1>
-      <p class="hero-sub"><?= e(get_setting('hero_subtitle', '')) ?></p>
-      <div class="hero-actions">
-        <a href="#iletisim" class="btn btn-fill">Teklif Al <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a>
-        <a href="#galeri" class="btn">İşlerimiz</a>
-      </div>
-    </div>
-    <div class="hero-media<?= $heroImg ? '' : ' is-empty' ?>">
-      <?php if ($heroImg): ?><img src="<?= e($heroImg) ?>" alt="<?= e($siteName) ?>"><?php else: ?>
-      <span class="hero-mono"><?= e(mb_strtoupper(mb_substr($siteName,0,1))) ?><?php
-        $parts = preg_split('/\s+/', trim($siteName));
-        echo isset($parts[1]) ? e(mb_strtoupper(mb_substr($parts[1],0,1))) : '';
-      ?></span>
-      <?php endif; ?>
-      <span class="hero-side"><?= e($siteName) ?> — İstanbul</span>
-    </div>
+  <div class="hero-band">
+    <?php if ($heroImg): ?><img class="hero-bg" src="<?= e($heroImg) ?>" alt="<?= e($siteName) ?>"><?php endif; ?>
+    <span class="frame"></span>
+    <span class="kicker"><?= e($tagline ?: 'Etkinlik Tasarımı & Organizasyonu') ?></span>
+    <h1 class="hero-title">
+      <?php foreach ($lines as $ln): ?><span class="ln"><span><?= e($ln) ?></span></span><?php endforeach; ?>
+    </h1>
   </div>
-  <?php $marq = array_values(CATEGORIES); ?>
-  <div class="marquee">
-    <div class="marquee-track">
-      <span><?php foreach($marq as $m) echo e($m).' '; ?></span>
-      <span><?php foreach($marq as $m) echo e($m).' '; ?></span>
-    </div>
+  <p class="hero-sub"><?= e(get_setting('hero_subtitle', '')) ?></p>
+  <div class="hero-actions">
+    <a href="#iletisim" class="btn btn-fill">Teklif Al <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a>
+    <a href="#isler" class="btn">İşlerimiz</a>
   </div>
+  <a href="#hizmetler" class="scroll-cue" aria-label="Aşağı"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
 </header>
 
 <!-- ── Hizmetler ── -->
@@ -157,13 +146,13 @@ else { $per = (int)ceil($n/3); $lines = array_map(fn($c)=>implode(' ',$c), array
         <span class="kicker"><span class="num">(01)</span> Ne Yapıyoruz</span>
         <h2 style="margin-top:1.2rem">Uçtan uca <em>dekor</em></h2>
       </div>
-      <p>Konsept tasarımından kuruluma, düğününüzün her yüzeyini tek elden hazırlıyoruz.</p>
+      <p>Konsept tasarımından kuruluma, etkinliğinizin her yüzeyini tek elden hazırlıyoruz.</p>
     </div>
     <div class="srv-list">
       <?php foreach ($services as $i => $sv): ?>
       <article class="srv rv">
         <span class="s-num"><?= str_pad($i+1,2,'0',STR_PAD_LEFT) ?></span>
-        <h3><span class="s-ico"><?= e($sv['icon'] ?: '✦') ?></span><?= e($sv['title']) ?></h3>
+        <h3><?= e($sv['title']) ?></h3>
         <p><?= e($sv['description']) ?></p>
         <span class="s-plus">+</span>
       </article>
@@ -201,17 +190,51 @@ else { $per = (int)ceil($n/3); $lines = array_map(fn($c)=>implode(' ',$c), array
   </div>
 </section>
 
-<!-- ── Galeri ── -->
+<!-- ── İŞLER (koyu sinematik showcase) ── -->
+<section class="work" id="isler">
+  <div class="wrap">
+    <div class="work-head rv">
+      <span class="kicker"><span class="num">(03)</span> Portföy</span>
+      <h2>Seçili <em>işlerimiz</em></h2>
+    </div>
+    <div class="work-body rv">
+      <div class="work-cats">
+        <?php $ci=0; foreach (CATEGORIES as $slug => $label): $img = $catFirst[$slug] ?? ''; ?>
+          <button class="work-cat<?= $ci===0?' active':'' ?>" data-img="<?= e($img) ?>" data-cat="<?= e($slug) ?>">
+            <span class="idx"><?= str_pad($ci+1,2,'0',STR_PAD_LEFT) ?></span><?= e($label) ?>
+          </button>
+        <?php $ci++; endforeach; ?>
+      </div>
+      <div>
+        <div class="work-stage" id="workStage">
+          <?php $first = reset($catFirst); ?>
+          <img class="ws-img<?= $first?' show':'' ?>" id="wsImg" src="<?= e($first ?: '') ?>" alt="" <?= $first?'':'style="display:none"' ?>>
+          <div class="ws-ph" id="wsPh" <?= $first?'style="display:none"':'' ?>>Görseller panelden yüklendiğinde<br>işlerimiz burada görünecek</div>
+          <span class="ws-frame"></span>
+          <a href="#galeri" class="ws-go" aria-label="Galeriye git"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        </div>
+        <div class="work-foot">
+          <span class="wf-label" id="wfLabel"><?= e($first ? cat_label(array_key_first($catFirst)) : 'Portföy hazırlanıyor') ?></span>
+          <div class="work-nav">
+            <button id="workPrev" aria-label="Önceki">‹</button>
+            <button id="workNext" aria-label="Sonraki">›</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── Galeri grid ── -->
 <section class="gallery" id="galeri">
   <div class="wrap">
     <div class="sec-head rv">
       <div>
-        <span class="kicker"><span class="num">(03)</span> Portföy</span>
-        <h2 style="margin-top:1.2rem">Seçili <em>işler</em></h2>
+        <span class="kicker"><span class="num">(04)</span> Galeri</span>
+        <h2 style="margin-top:1.2rem">Tüm <em>kareler</em></h2>
       </div>
       <p>Arka plan, sahne, zemin, masa ve sandalye dekorlarımızdan bir seçki.</p>
     </div>
-
     <?php if ($gallery): ?>
     <div class="g-filter rv">
       <button class="active" data-cat="all">Tümü</button>
@@ -223,27 +246,21 @@ else { $per = (int)ceil($n/3); $lines = array_map(fn($c)=>implode(' ',$c), array
       <?php foreach ($gallery as $g): ?>
       <figure class="g-item rv" data-cat="<?= e($g['category']) ?>" data-full="<?= e($g['image']) ?>">
         <img src="<?= e($g['image']) ?>" alt="<?= e($g['caption'] ?: cat_label($g['category'])) ?>" loading="lazy">
-        <figcaption class="g-meta">
-          <b><?= e($g['caption'] ?: cat_label($g['category'])) ?></b>
-          <span><?= e(cat_label($g['category'])) ?></span>
-        </figcaption>
+        <figcaption class="g-meta"><b><?= e($g['caption'] ?: cat_label($g['category'])) ?></b><span><?= e(cat_label($g['category'])) ?></span></figcaption>
       </figure>
       <?php endforeach; ?>
     </div>
     <?php else: ?>
-    <div class="g-empty rv">
-      <b>Galeri yakında dolacak</b>
-      <p>Yönetim panelinden görseller yüklendiğinde seçili işlerimiz burada görünecek.</p>
-    </div>
+    <div class="g-empty rv"><b>Galeri yakında dolacak</b><p>Yönetim panelinden görseller yüklendiğinde işlerimiz burada görünecek.</p></div>
     <?php endif; ?>
   </div>
 </section>
 
-<!-- ── Stüdyo / Hakkımızda ── -->
+<!-- ── Stüdyo ── -->
 <section class="about" id="hakkimizda">
   <div class="wrap about-grid">
     <div class="about-txt rv">
-      <span class="kicker"><span class="num">(04)</span> Stüdyo</span>
+      <span class="kicker"><span class="num">(05)</span> Stüdyo</span>
       <h2><?= e(get_setting('about_title', 'Biz Kimiz?')) ?></h2>
       <?php foreach (preg_split('/\n+/', get_setting('about_text','')) as $para): if(trim($para)==='')continue; ?>
         <p><?= e(trim($para)) ?></p>
@@ -266,21 +283,13 @@ else { $per = (int)ceil($n/3); $lines = array_map(fn($c)=>implode(' ',$c), array
   <div class="wrap">
     <div class="sec-head rv">
       <div>
-        <span class="kicker"><span class="num">(05)</span> Sık Sorulanlar</span>
+        <span class="kicker"><span class="num">(06)</span> Sık Sorulanlar</span>
         <h2 style="margin-top:1.2rem">Aklınızdaki <em>sorular</em></h2>
       </div>
       <p>İlk merak edilenlere kısa yanıtlar. Dahası için bize yazın.</p>
     </div>
     <div class="faq-list">
-      <?php
-      $faqs = [
-        ['Hangi şehir ve mekanlarda hizmet veriyorsunuz?', 'İstanbul başta olmak üzere düğün salonları, oteller, kır bahçeleri ve açık alanlarda kurulum yapıyoruz. Biz bir mekan değil, mekanınıza gelen tasarım ekibiyiz.'],
-        ['Fiyatlar nasıl belirleniyor?', 'Fiyat; etkinlik türü, konsept, davetli sayısı ve seçilen dekor kapsamına göre kişiye özel çıkarılır. Ücretsiz keşif sonrası net bir teklif sunuyoruz.'],
-        ['Ne kadar önceden görüşmeliyiz?', 'Yoğun sezonda tarihler hızla dolduğu için 1–3 ay önceden iletişime geçmenizi öneririz. Yine de kısa sürede de çözüm üretebiliyoruz.'],
-        ['Kurulum ve söküm size mi ait?', 'Evet. Etkinlikten önce tüm kurulumu biz yapıyor, etkinlik bitiminde sökümü de biz üstleniyoruz. Siz yalnızca anın tadını çıkarıyorsunuz.'],
-        ['Sadece tek bir bölümü (ör. sahne) yaptırabilir miyim?', 'Elbette. Komple organizasyon da yapıyoruz; yalnızca arka plan, sahne, masa dekoru veya zemin gibi tek bir kalemi de üstlenebiliyoruz.'],
-      ];
-      foreach ($faqs as $i => $f): ?>
+      <?php foreach ($faqs as $i => $f): ?>
         <details class="faq-item rv"<?= $i===0?' open':'' ?>>
           <summary><?= e($f[0]) ?><span class="fi-plus">+</span></summary>
           <div class="faq-a"><p><?= e($f[1]) ?></p></div>
@@ -290,15 +299,43 @@ else { $per = (int)ceil($n/3); $lines = array_map(fn($c)=>implode(' ',$c), array
   </div>
 </section>
 
+<?php if (!empty($blogPosts)): ?>
+<!-- ── Blog ── -->
+<section class="blog-home" id="blog">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div>
+        <span class="kicker">Blog</span>
+        <h2 style="margin-top:1.2rem">Güncel <em>yazılar</em></h2>
+      </div>
+      <p><a href="/blog.php" class="linkline">Tüm yazılar →</a></p>
+    </div>
+    <div class="blog-grid">
+      <?php foreach ($blogPosts as $p): ?>
+      <a href="<?= e(post_url($p['slug'])) ?>" class="blog-card rv">
+        <div class="bc-img"><?php if($p['image']):?><img src="<?= e($p['image']) ?>" alt="<?= e($p['title']) ?>" loading="lazy"><?php endif;?></div>
+        <div class="bc-body">
+          <time><?= e(date('d.m.Y', strtotime($p['created_at']))) ?></time>
+          <h3><?= e($p['title']) ?></h3>
+          <p><?= e($p['excerpt'] ?: excerpt_of($p['content'],120)) ?></p>
+          <span class="bc-more">Devamını oku →</span>
+        </div>
+      </a>
+      <?php endforeach; ?>
+    </div>
+  </div>
+</section>
+<?php endif; ?>
+
 <!-- ── CTA ── -->
 <section class="cta">
   <div class="wrap cta-in rv">
-    <span class="kicker" style="justify-content:center">Başlayalım</span>
-    <h2 style="margin-top:1.4rem">Hayalinizi <em>kuralım</em></h2>
-    <p><?= e(get_setting('cta_text', 'Düğününüz için ücretsiz keşif ve fiyat teklifi alın.')) ?></p>
+    <span class="kicker">Başlayalım</span>
+    <h2>Hayalinizi <em>kuralım</em></h2>
+    <p><?= e(get_setting('cta_text', 'Etkinliğiniz için ücretsiz keşif ve konsept görüşmesi alın.')) ?></p>
     <div class="hero-actions" style="justify-content:center">
-      <a href="#iletisim" class="btn btn-fill">Teklif Al <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a>
-      <?php if ($waNum): ?><a href="<?= e(whatsapp_link('Merhaba, etkinlik tasarımı için bilgi almak istiyorum.')) ?>" target="_blank" rel="noopener" class="btn btn-light">WhatsApp</a><?php endif; ?>
+      <a href="#iletisim" class="btn btn-gold">Teklif Al <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a>
+      <?php if ($waNum): ?><a href="<?= e(whatsapp_link('Merhaba, etkinlik tasarımı için bilgi almak istiyorum.')) ?>" target="_blank" rel="noopener" class="btn">WhatsApp</a><?php endif; ?>
     </div>
   </div>
 </section>
@@ -308,7 +345,7 @@ else { $per = (int)ceil($n/3); $lines = array_map(fn($c)=>implode(' ',$c), array
   <div class="wrap">
     <div class="sec-head rv">
       <div>
-        <span class="kicker"><span class="num">(06)</span> İletişim</span>
+        <span class="kicker"><span class="num">(07)</span> İletişim</span>
         <h2 style="margin-top:1.2rem">Konuşalım</h2>
       </div>
       <p>Formu doldurun, en kısa sürede dönelim. Telefon ve WhatsApp'tan da ulaşabilirsiniz.</p>
@@ -320,9 +357,19 @@ else { $per = (int)ceil($n/3); $lines = array_map(fn($c)=>implode(' ',$c), array
         <?php if ($ig): ?><div class="c-row"><span class="lbl">Instagram</span><a href="https://instagram.com/<?= e($ig) ?>" target="_blank" rel="noopener">@<?= e($ig) ?></a></div><?php endif; ?>
         <?php if ($addr): ?><div class="c-row"><span class="lbl">Konum</span><span><?= e($addr) ?></span></div><?php endif; ?>
         <div class="c-row"><span class="lbl">Çalışma</span><span style="font-size:1.1rem"><?= e(get_setting('working_hours','Her gün 09:00 – 20:00')) ?></span></div>
+        <?php $socs = social_channels(); if ($socs): ?>
+        <div class="c-row">
+          <span class="lbl">Sosyal Medya & Hızlı İletişim</span>
+          <div class="socials">
+            <?php foreach ($socs as $s): ?>
+              <a href="<?= e($s['url']) ?>"<?= $s['type']==='whatsapp'?'':' target="_blank"' ?> rel="noopener" class="soc soc-<?= e($s['type']) ?>" title="<?= e($s['label']) ?>" aria-label="<?= e($s['label']) ?>"><?= social_svg($s['type']) ?></a>
+            <?php endforeach; ?>
+            <?php if ($phone): ?><a href="tel:<?= e(phone_raw($phone)) ?>" class="soc soc-phone" title="Telefon" aria-label="Telefon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3.1-8.7A2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.3 1.8.7 2.7a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.4-1.2a2 2 0 012.1-.5c.9.4 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg></a><?php endif; ?>
+          </div>
+        </div>
+        <?php endif; ?>
         <?php if ($mapEmbed): ?><div class="c-map"><?= $mapEmbed ?></div><?php endif; ?>
       </div>
-
       <div class="form rv rv-d1">
         <?php if ($formMsg): ?><div class="alert alert-<?= $formOk ? 'success':'danger' ?>"><?= e($formMsg) ?></div><?php endif; ?>
         <form method="POST" action="#iletisim">
@@ -354,43 +401,7 @@ else { $per = (int)ceil($n/3); $lines = array_map(fn($c)=>implode(' ',$c), array
 </section>
 
 <!-- ── Footer ── -->
-<footer class="footer">
-  <div class="wrap">
-    <div class="footer-top">
-      <div>
-        <div class="brand"><?= e($siteName) ?></div>
-        <p><?= e($tagline ?: 'Düğün, nişan ve özel günleriniz için anahtar teslim dekor stüdyosu.') ?></p>
-      </div>
-      <div>
-        <h4>Menü</h4>
-        <div class="footer-links">
-          <a href="#hizmetler">Hizmetler</a><a href="#surec">Süreç</a>
-          <a href="#galeri">Galeri</a><a href="#hakkimizda">Stüdyo</a>
-          <a href="#sss">S.S.S.</a><a href="#iletisim">İletişim</a>
-        </div>
-      </div>
-      <div>
-        <h4>İletişim</h4>
-        <div class="footer-links">
-          <?php if ($phone): ?><a href="tel:<?= e(phone_raw($phone)) ?>"><?= e($phone) ?></a><?php endif; ?>
-          <?php if (get_setting('email','')): ?><a href="mailto:<?= e(get_setting('email')) ?>"><?= e(get_setting('email')) ?></a><?php endif; ?>
-          <?php if ($ig): ?><a href="https://instagram.com/<?= e($ig) ?>" target="_blank" rel="noopener">@<?= e($ig) ?></a><?php endif; ?>
-          <?php if ($addr): ?><span style="color:var(--faint)"><?= e($addr) ?></span><?php endif; ?>
-        </div>
-      </div>
-    </div>
-    <div class="footer-bot">
-      <span>© <?= date('Y') ?> <?= e($siteName) ?> · <a href="/gizlilik.php">Gizlilik &amp; KVKK</a></span>
-      <a href="/admin/login.php">Yönetim ↗</a>
-    </div>
-  </div>
-</footer>
-
-<?php if ($waNum): ?>
-<a class="wa" href="<?= e(whatsapp_link('Merhaba, etkinlik tasarımı için bilgi almak istiyorum.')) ?>" target="_blank" rel="noopener" aria-label="WhatsApp">
-  <svg viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163a11.867 11.867 0 01-1.587-5.945C.16 5.335 5.495 0 12.05 0a11.82 11.82 0 018.413 3.488 11.82 11.82 0 013.48 8.414c-.003 6.557-5.338 11.892-11.893 11.892a11.9 11.9 0 01-5.688-1.448L.057 24zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884a9.82 9.82 0 001.5 5.245l-.999 3.648 3.998-1.001zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.074-.149-.669-1.611-.916-2.206-.242-.579-.487-.5-.669-.51l-.57-.01c-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-</a>
-<?php endif; ?>
+<?php include __DIR__ . '/partials/footer.php'; ?>
 
 <div class="lb" id="lb">
   <button class="lb-x" id="lbClose">(kapat)</button>

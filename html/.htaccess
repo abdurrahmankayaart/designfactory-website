@@ -14,9 +14,12 @@
   AddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml
 </IfModule>
 
-# ── .php uzantısını gizle (temiz URL) ──
+# ── Temiz URL'ler ──
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # Blog: /blog/<slug> -> post.php?slug=<slug>
+  RewriteRule ^blog/([A-Za-z0-9-]+)/?$ post.php?slug=$1 [L,QSA]
+  # .php uzantısını gizle
   RewriteCond %{REQUEST_FILENAME} !-d
   RewriteCond %{REQUEST_FILENAME}\.php -f
   RewriteRule ^(.*)$ $1.php [L]
