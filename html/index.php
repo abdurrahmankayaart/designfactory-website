@@ -102,7 +102,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
     'telephone'=>$phone,'email'=>get_setting('email','') ?: null,
     'address'=>['@type'=>'PostalAddress','addressLocality'=>$addr,'addressCountry'=>'TR'],
     'areaServed'=>'İstanbul','priceRange'=>'₺₺₺','sameAs'=>$ig?['https://instagram.com/'.$ig]:[],
-  ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) ?>
+  ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_PRETTY_PRINT) ?>
   </script>
   <script type="application/ld+json">
   <?= json_encode([
@@ -111,7 +111,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
       '@type'=>'Question','name'=>$f[0],
       'acceptedAnswer'=>['@type'=>'Answer','text'=>$f[1]],
     ], $faqs),
-  ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
+  ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
   </script>
   <?= ga_snippet() ?>
 </head>

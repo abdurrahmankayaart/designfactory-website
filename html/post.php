@@ -47,7 +47,7 @@ $img      = $post['image'] ? SITE_URL . $post['image'] : SITE_URL . '/og-image.j
     'mainEntityOfPage'=>SITE_URL . post_url($post['slug']),
     'author'=>['@type'=>'Organization','name'=>$siteName],
     'publisher'=>['@type'=>'Organization','name'=>$siteName,'logo'=>['@type'=>'ImageObject','url'=>SITE_URL.'/img/logo-dark.png']],
-  ], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
+  ], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>
   </script>
   <?= ga_snippet() ?>
 </head>
