@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin/
 Disallow: /uploads/
 
-Sitemap: /sitemap.php
+Sitemap: https://www.designfactoryyy.com/sitemap.php

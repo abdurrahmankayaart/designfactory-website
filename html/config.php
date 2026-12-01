@@ -10,7 +10,7 @@ define('DB_PASS', getenv('DB_PASS') ?: 'guclu-sifre-degistir');
 define('ADMIN_PASSWORD', getenv('ADMIN_PASSWORD') ?: 'admin123');
 define('SITE_URL', rtrim(getenv('SITE_URL') ?: 'http://localhost:3000', '/'));
 define('UPLOAD_DIR', __DIR__ . '/uploads');
-define('ASSET_VER', '10');  // tüm sayfalarda tek cache-busting sürümü
+define('ASSET_VER', '11');  // tüm sayfalarda tek cache-busting sürümü
 
 // ── Galeri / hizmet kategorileri (slug => Görünen ad) ──────────
 const CATEGORIES = [
@@ -275,6 +275,10 @@ function resize_image_file(string $abs, int $max = 1600, int $q = 78): void {
 function send_mail(string $subject, string $htmlBody, ?string $replyTo = null): bool {
     $to = trim((string) getenv('CONTACT_EMAIL')) ?: get_setting('email', '');
     if (!$to) return false;
+    // Reply-To yalnızca geçerli e-posta olmalı (başlık enjeksiyonu / CRLF engeli)
+    if ($replyTo !== null) {
+        $replyTo = filter_var(trim($replyTo), FILTER_VALIDATE_EMAIL) ?: null;
+    }
     $smtp_host = getenv('SMTP_HOST') ?: '';
     $smtp_user = getenv('SMTP_USER') ?: '';
     $smtp_pass = getenv('SMTP_PASS') ?: '';

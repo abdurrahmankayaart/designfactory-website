@@ -13,21 +13,16 @@ COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 # Apache modülleri
 RUN a2enmod rewrite headers deflate expires
 
-# Apache: AllowOverride ve güvenlik başlıkları
-RUN printf '%s\n' \
-    '<Directory /var/www/html>' \
-    '    AllowOverride All' \
-    '    Require all granted' \
-    '</Directory>' \
-    'Header always set X-Content-Type-Options "nosniff"' \
-    'Header always set X-Frame-Options "SAMEORIGIN"' \
-    'Header always set Referrer-Policy "strict-origin-when-cross-origin"' \
-    > /etc/apache2/conf-available/site.conf \
-    && a2enconf site
+# Apache: AllowOverride, güvenlik başlıkları (HSTS/CSP dahil), sürüm gizleme
+COPY docker/apache-site.conf /etc/apache2/conf-available/site.conf
+RUN a2enconf site
 
 # PHP upload limitleri
 RUN printf '%s\n' "upload_max_filesize=25M" "post_max_size=30M" "memory_limit=256M" \
     > /usr/local/etc/php/conf.d/uploads.ini
+
+# PHP güvenlik sertleştirme (zz- öneki en son yüklenir, önceki ayarları ezer)
+COPY docker/php-hardening.ini /usr/local/etc/php/conf.d/zz-hardening.ini
 
 # Kalıcı uploads klasörü (Coolify volume ile mount edilir)
 RUN mkdir -p /var/www/html/uploads && chmod 777 /var/www/html/uploads

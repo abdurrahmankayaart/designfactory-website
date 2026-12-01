@@ -327,6 +327,30 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
 </section>
 <?php endif; ?>
 
+<?php if ($ig): ?>
+<!-- ── Instagram ── -->
+<section class="ig-section" id="instagram">
+  <div class="wrap">
+    <div class="ig-head rv">
+      <span class="kicker">Instagram</span>
+      <h2 style="margin-top:1rem">@<?= e($ig) ?><em> bizi takip edin</em></h2>
+      <p>En yeni kurulumlarımızı, sahne arkasını ve mutlu anları Instagram'da paylaşıyoruz.</p>
+      <a href="https://instagram.com/<?= e($ig) ?>" target="_blank" rel="noopener" class="btn btn-gold ig-follow"><?= social_svg('instagram') ?> Takip Et</a>
+    </div>
+    <?php $igShots = array_slice($gallery, 0, 6); if ($igShots): ?>
+    <div class="ig-grid rv">
+      <?php foreach ($igShots as $g): ?>
+      <a href="https://instagram.com/<?= e($ig) ?>" target="_blank" rel="noopener" class="ig-cell" aria-label="Instagram'da görüntüle">
+        <img src="<?= e($g['image']) ?>" alt="<?= e($g['caption'] ?: $siteName) ?>" loading="lazy">
+        <span class="ig-ov"><?= social_svg('instagram') ?></span>
+      </a>
+      <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+  </div>
+</section>
+<?php endif; ?>
+
 <!-- ── CTA ── -->
 <section class="cta">
   <div class="wrap cta-in rv">
