@@ -10,7 +10,7 @@ define('DB_PASS', getenv('DB_PASS') ?: 'guclu-sifre-degistir');
 define('ADMIN_PASSWORD', getenv('ADMIN_PASSWORD') ?: 'admin123');
 define('SITE_URL', rtrim(getenv('SITE_URL') ?: 'http://localhost:3000', '/'));
 define('UPLOAD_DIR', __DIR__ . '/uploads');
-define('ASSET_VER', '11');  // tüm sayfalarda tek cache-busting sürümü
+define('ASSET_VER', '12');  // tüm sayfalarda tek cache-busting sürümü
 
 // ── Galeri / hizmet kategorileri (slug => Görünen ad) ──────────
 const CATEGORIES = [
@@ -184,6 +184,87 @@ function ig_handle(string $v): string {
     if ($v === '') return '';
     if (preg_match('~instagram\.com/([A-Za-z0-9._]+)~i', $v, $m)) return $m[1];
     return ltrim($v, '@');
+}
+
+// ── Instagram canlı grid (Graph API — graph.instagram.com) ─────
+function ig_http_get(string $url): ?string {
+    if (function_exists('curl_init')) {
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true,
+            CURLOPT_TIMEOUT        => 6,
+            CURLOPT_CONNECTTIMEOUT => 4,
+            CURLOPT_SSL_VERIFYPEER => true,
+        ]);
+        $res  = curl_exec($ch);
+        $code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+        return ($res !== false && $code >= 200 && $code < 300) ? $res : null;
+    }
+    return @file_get_contents($url) ?: null;
+}
+
+// Token'ı DB'den doğrudan oku (aynı istekte taze olması için)
+function ig_get_token(): string {
+    try {
+        $st = db()->prepare("SELECT `value` FROM settings WHERE `key`='ig_token'");
+        $st->execute();
+        return trim((string) ($st->fetchColumn() ?: ''));
+    } catch (Throwable) { return ''; }
+}
+
+// Uzun ömürlü token'ı yenile; başarılıysa yeni token'ı döndürür
+function ig_refresh_token(string $token): ?string {
+    $url = 'https://graph.instagram.com/refresh_access_token?grant_type=ig_refresh_token&access_token=' . urlencode($token);
+    $d = json_decode((string) ig_http_get($url), true);
+    if (!empty($d['access_token'])) {
+        set_setting('ig_token', $d['access_token']);
+        set_setting('ig_token_at', (string) time());
+        return $d['access_token'];
+    }
+    return null;
+}
+
+// Son gönderiler: [['image','permalink','caption'], ...]  (1 saat cache, hata/boşsa [])
+function ig_media(int $limit = 8): array {
+    $token = ig_get_token();
+    if ($token === '') return [];
+
+    // 60 gün dolmadan uzun ömürlü token'ı fırsatçı yenile
+    $savedAt = (int) get_setting('ig_token_at', '0');
+    if ($savedAt && time() - $savedAt > 45 * 86400) {
+        if ($new = ig_refresh_token($token)) $token = $new;
+    }
+
+    // 1 saat cache (DB'de)
+    $cachedAt = (int) get_setting('ig_cache_at', '0');
+    if ($cachedAt && time() - $cachedAt < 3600) {
+        $c = json_decode(get_setting('ig_cache', '[]'), true);
+        if (is_array($c) && $c) return array_slice($c, 0, $limit);
+    }
+
+    $url  = 'https://graph.instagram.com/me/media?fields=id,caption,media_type,media_url,thumbnail_url,permalink&limit=' . max(1, $limit) . '&access_token=' . urlencode($token);
+    $data = json_decode((string) ig_http_get($url), true);
+
+    if (!isset($data['data']) || !is_array($data['data'])) {
+        $c = json_decode(get_setting('ig_cache', '[]'), true);   // hata → son geçerli cache
+        return is_array($c) ? array_slice($c, 0, $limit) : [];
+    }
+
+    $out = [];
+    foreach ($data['data'] as $m) {
+        $img = (($m['media_type'] ?? '') === 'VIDEO') ? ($m['thumbnail_url'] ?? '') : ($m['media_url'] ?? '');
+        if ($img === '') $img = $m['thumbnail_url'] ?? '';
+        if ($img === '' || empty($m['permalink'])) continue;
+        $out[] = [
+            'image'     => $img,
+            'permalink' => $m['permalink'],
+            'caption'   => mb_substr((string) ($m['caption'] ?? ''), 0, 140),
+        ];
+    }
+    set_setting('ig_cache', json_encode($out, JSON_UNESCAPED_UNICODE));
+    set_setting('ig_cache_at', (string) time());
+    return array_slice($out, 0, $limit);
 }
 
 function ga_snippet(): string {
