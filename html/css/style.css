@@ -76,7 +76,9 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:500;line-height:1;letter-spac
 .hero-media{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;
   opacity:0;transform:scale(1.06);transition:opacity 1.4s var(--ease),transform 7s var(--ease)}
 .loaded .hero-media{opacity:1;transform:none}
-.hero-scrim{position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(12,12,20,.52),rgba(68,20,44,.4) 52%,rgba(12,12,20,.74))}
+.hero-scrim{position:absolute;inset:0;z-index:1;background:
+  linear-gradient(180deg,rgba(12,12,20,.6),rgba(44,15,30,.5) 45%,rgba(12,12,20,.82)),
+  radial-gradient(85% 62% at 50% 44%,rgba(12,12,20,.52),rgba(12,12,20,0) 72%)}
 .hero .frame{position:absolute;inset:clamp(14px,2.2vw,30px);z-index:2;border:1px solid rgba(255,255,255,.28);pointer-events:none}
 .hero-inner{position:relative;z-index:3;width:min(1000px,92vw);display:flex;flex-direction:column;align-items:center;
   opacity:0;transform:translateY(20px);transition:opacity 1s var(--ease) .15s,transform 1.1s var(--ease) .15s}
@@ -84,7 +86,7 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:500;line-height:1;letter-spac
 .hero .kicker{color:#E6C4D3;justify-content:center;margin-bottom:1.6rem}
 .hero .kicker::before{background:#C9859E}
 .hero-title{font-family:var(--display);font-weight:500;color:#fff;text-transform:uppercase;
-  font-size:clamp(2.4rem,7vw,6rem);line-height:1.0;letter-spacing:-.02em}
+  font-size:clamp(2.4rem,7vw,6rem);line-height:1.0;letter-spacing:-.02em;text-shadow:0 2px 36px rgba(12,12,20,.55)}
 .hero-title .ln{display:block;overflow:hidden}
 .hero-title .ln>span{display:block;transform:translateY(103%);transition:transform 1s var(--ease)}
 .loaded .hero-title .ln>span{transform:none}
@@ -92,7 +94,7 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:500;line-height:1;letter-spac
 .hero-title .ln:nth-child(3)>span{transition-delay:.2s}
 .hero-title em{font-style:italic;color:#E6C4D3}
 .hero-sub{margin-top:clamp(1.6rem,3.5vw,2.6rem);color:rgba(255,255,255,.92);font-size:clamp(1rem,1.5vw,1.2rem);max-width:52ch;
-  font-weight:400;opacity:0;transform:translateY(14px);transition:1s var(--ease) .6s}
+  font-weight:400;opacity:0;transform:translateY(14px);transition:1s var(--ease) .6s;text-shadow:0 1px 20px rgba(12,12,20,.6)}
 .loaded .hero-sub{opacity:1;transform:none}
 .hero-actions{margin-top:2rem;display:flex;gap:1rem;flex-wrap:wrap;justify-content:center;
   opacity:0;transform:translateY(14px);transition:1s var(--ease) .72s}
