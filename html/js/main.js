@@ -1,18 +1,6 @@
 // ── Yükleme animasyonu ──
 requestAnimationFrame(() => document.body.classList.add('loaded'));
 
-// ── Canlı saat (İstanbul) ──
-const clock = document.getElementById('clock');
-function tick() {
-  if (!clock) return;
-  try {
-    clock.textContent = new Intl.DateTimeFormat('tr-TR', {
-      hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Istanbul'
-    }).format(new Date());
-  } catch (e) { clock.textContent = new Date().toTimeString().slice(0, 5); }
-}
-tick(); setInterval(tick, 10000);
-
 // ── Nav: katı arka plan + gizle/göster ──
 const nav = document.getElementById('nav');
 let lastY = 0;
@@ -27,7 +15,23 @@ window.addEventListener('scroll', () => {
 const toggle = document.getElementById('navToggle');
 const links = document.getElementById('navLinks');
 toggle?.addEventListener('click', () => links.classList.toggle('open'));
-links?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => links.classList.remove('open')));
+
+// ── Hizmetler açılır menü ──
+const dd = document.getElementById('navDd');
+const ddT = document.getElementById('navDdT');
+ddT?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  const open = dd.classList.toggle('open');
+  ddT.setAttribute('aria-expanded', open ? 'true' : 'false');
+});
+document.addEventListener('click', (e) => {
+  if (dd && !dd.contains(e.target)) { dd.classList.remove('open'); ddT?.setAttribute('aria-expanded', 'false'); }
+});
+
+links?.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+  links.classList.remove('open');
+  dd?.classList.remove('open');
+}));
 
 // ── Scroll reveal ──
 const io = new IntersectionObserver((entries) => {

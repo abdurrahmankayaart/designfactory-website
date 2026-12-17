@@ -21,7 +21,7 @@ $fsocs = social_channels();
         <div class="footer-links">
           <a href="/#hizmetler">Hizmetler</a><a href="/#surec">Süreç</a>
           <a href="/#isler">İşler</a><a href="/blog.php">Blog</a>
-          <a href="/#hakkimizda">Stüdyo</a><a href="/#iletisim">İletişim</a>
+          <a href="/#iletisim">İletişim</a>
         </div>
       </div>
       <div>

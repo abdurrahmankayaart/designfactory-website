@@ -118,6 +118,32 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:500;line-height:1;letter-spac
 .hero-dark .nav:not(.solid) .nav-mid .dot{background:#E6C4D3}
 .hero-dark .nav:not(.solid) .nav-toggle span{background:#fff}
 
+/* ── Hizmetler açılır menü ── */
+.nav-dd{position:relative;display:flex;align-items:center}
+.nav-dd-t{font-family:var(--sans);font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ink-soft);
+  background:none;border:0;cursor:pointer;display:inline-flex;align-items:center;gap:.4rem;padding:0;transition:color .3s var(--ease)}
+.nav-dd-t:hover{color:var(--ink)}
+.nav-dd-t svg{transition:transform .3s var(--ease)}
+.nav-dd.open .nav-dd-t svg{transform:rotate(180deg)}
+.nav-dd-menu{position:absolute;top:calc(100% + 16px);left:50%;transform:translateX(-50%) translateY(6px);min-width:170px;
+  background:var(--bg-2);border:1px solid var(--line);border-radius:12px;box-shadow:var(--shadow);padding:.5rem;
+  display:flex;flex-direction:column;opacity:0;visibility:hidden;
+  transition:opacity .26s var(--ease),transform .26s var(--ease),visibility .26s;z-index:90}
+.nav-dd.open .nav-dd-menu{opacity:1;visibility:visible;transform:translateX(-50%) translateY(0)}
+.nav-dd-menu a{font-family:var(--sans);font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-soft);
+  padding:.62rem .9rem;border-radius:8px;transition:background .2s var(--ease),color .2s var(--ease)}
+.nav-dd-menu a::after{display:none !important}
+.nav-dd-menu a:hover{background:var(--bg-3);color:var(--ink)}
+.hero-dark .nav:not(.solid) .nav-dd-t{color:#fff}
+@media(max-width:900px){
+  .nav-dd{flex-direction:column;align-items:flex-start;width:100%}
+  .nav-dd-t{font-size:.95rem;width:100%;justify-content:space-between;padding:0}
+  .nav-dd-menu{position:static;transform:none;opacity:1;visibility:visible;box-shadow:none;border:0;background:none;
+    min-width:0;padding:.2rem 0 .4rem .9rem;display:none}
+  .nav-dd.open .nav-dd-menu{display:flex;transform:none}
+  .nav-dd-menu a{font-size:.9rem;padding:.5rem 0}
+}
+
 /* ── Reveal ── */
 .rv{opacity:0;transform:translateY(32px);transition:opacity .9s var(--ease),transform .9s var(--ease)}
 .rv.in{opacity:1;transform:none}

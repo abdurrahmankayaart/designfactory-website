@@ -290,34 +290,12 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
   </div>
 </section>
 
-<!-- ── Stüdyo ── -->
-<section class="about" id="hakkimizda">
-  <div class="wrap about-grid">
-    <div class="about-txt rv">
-      <span class="kicker"><span class="num">(05)</span> Stüdyo</span>
-      <h2><?= e(get_setting('about_title', 'Biz Kimiz?')) ?></h2>
-      <?php foreach (preg_split('/\n+/', get_setting('about_text','')) as $para): if(trim($para)==='')continue; ?>
-        <p><?= e(trim($para)) ?></p>
-      <?php endforeach; ?>
-      <div class="about-stats">
-        <div><b><?= (int)get_setting('stat_events','500') ?>+</b><span>Organizasyon</span></div>
-        <div><b><?= (int)get_setting('stat_years','10') ?>+</b><span>Yıl deneyim</span></div>
-        <div><b><?= count(CATEGORIES) ?></b><span>Dekor alanı</span></div>
-      </div>
-    </div>
-    <div class="about-img rv rv-d1">
-      <?php if (get_setting('about_image','')): ?><img src="<?= e(get_setting('about_image')) ?>" alt="<?= e($siteName) ?>"><?php endif; ?>
-      <span class="tag"><?= e($siteName) ?></span>
-    </div>
-  </div>
-</section>
-
 <!-- ── SSS ── -->
 <section class="faq" id="sss">
   <div class="wrap">
     <div class="sec-head rv">
       <div>
-        <span class="kicker"><span class="num">(06)</span> Sık Sorulanlar</span>
+        <span class="kicker"><span class="num">(05)</span> Sık Sorulanlar</span>
         <h2 style="margin-top:1.2rem">Aklınızdaki <em>sorular</em></h2>
       </div>
       <p>İlk merak edilenlere kısa yanıtlar. Dahası için bize yazın.</p>
@@ -411,7 +389,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
   <div class="wrap">
     <div class="sec-head rv">
       <div>
-        <span class="kicker"><span class="num">(07)</span> İletişim</span>
+        <span class="kicker"><span class="num">(06)</span> İletişim</span>
         <h2 style="margin-top:1.2rem">Konuşalım</h2>
       </div>
       <p>Formu doldurun, en kısa sürede dönelim. Telefon ve WhatsApp'tan da ulaşabilirsiniz.</p>

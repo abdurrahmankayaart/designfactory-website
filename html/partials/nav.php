@@ -5,15 +5,21 @@ $navHome = ($navHome ?? '');  // '' = aynı sayfa (anchor), '/' = ana sayfaya gi
 <nav class="nav" id="nav">
   <div class="wrap nav-in">
     <a href="/" class="brand" aria-label="<?= e($siteName) ?>"><img src="/img/logo-dark.png?v=<?= ASSET_VER ?>" alt="<?= e($siteName) ?>"></a>
-    <div class="nav-mid"><span>İstanbul</span><span class="dot"></span><span id="clock">--:--</span></div>
     <div class="nav-right">
-      <?php if (!empty($waNum)): ?><a class="nav-wa" href="<?= e(whatsapp_link('Merhaba, etkinlik tasarımı için bilgi almak istiyorum.')) ?>" target="_blank" rel="noopener" aria-label="WhatsApp'tan yaz"><?= social_svg('whatsapp') ?><span>WhatsApp</span></a><?php endif; ?>
       <button class="nav-toggle" id="navToggle" aria-label="Menü"><span></span><span></span><span></span></button>
       <div class="nav-links" id="navLinks">
-        <a href="<?= $navHome ?>#hizmetler">Hizmetler</a>
+        <div class="nav-dd" id="navDd">
+          <button type="button" class="nav-dd-t" id="navDdT" aria-haspopup="true" aria-expanded="false">Hizmetler
+            <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="nav-dd-menu" id="navDdMenu">
+            <a href="<?= $navHome ?>#galeri">Düğün</a>
+            <a href="<?= $navHome ?>#galeri">Nişan</a>
+            <a href="<?= $navHome ?>#galeri">Kına</a>
+          </div>
+        </div>
         <a href="<?= $navHome ?>#isler">İşler</a>
         <a href="/blog.php">Blog</a>
-        <a href="<?= $navHome ?>#hakkimizda">Stüdyo</a>
         <a href="<?= $navHome ?>#iletisim">İletişim</a>
         <a href="<?= $navHome ?>#iletisim" class="navcta">Teklif Al</a>
       </div>
