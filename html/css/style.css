@@ -78,7 +78,7 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:500;line-height:1;letter-spac
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   opacity:0;transform:translateY(26px) scale(.99);transition:opacity 1s var(--ease) .1s,transform 1.1s var(--ease) .1s}
 .loaded .hero-band{opacity:1;transform:none}
-.hero-band .hero-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;opacity:.45}
+.hero-band .hero-bg{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center 32%;opacity:.88}
 .hero-band::after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(135deg,rgba(68,20,44,.72),rgba(100,36,68,.5))}
 .hero-band .frame{position:absolute;inset:16px;border:1px solid rgba(255,255,255,.22);z-index:2;pointer-events:none}
 .hero-band .kicker{position:relative;z-index:3;color:#E6C4D3;margin-bottom:1.5rem}

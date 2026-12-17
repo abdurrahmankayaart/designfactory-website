@@ -82,6 +82,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('/admin/settings.php');
     }
 
+    if (($_POST['action'] ?? '') === 'hero_image_pic') {
+        if (!empty($_FILES['hero_image']['name'])) {
+            $p = upload_image($_FILES['hero_image'], 'hero');
+            if ($p) {
+                $old = get_setting('hero_image', '');
+                if ($old && $old !== '/img/hero-default.jpg') delete_upload($old);
+                set_setting('hero_image', $p);
+                flash('Hero görseli güncellendi.');
+            } else {
+                flash('Görsel yüklenemedi (JPG, PNG, WEBP — maks. 25MB).', 'danger');
+            }
+        } else {
+            $old = get_setting('hero_image', '');
+            if ($old && $old !== '/img/hero-default.jpg') delete_upload($old);
+            set_setting('hero_image', '');
+            flash('Hero görseli sıfırlandı (varsayılana döndü).');
+        }
+        redirect('/admin/settings.php');
+    }
+
     foreach ($fields as $key => $_) {
         if (array_key_exists($key, $_POST)) {
             $val = trim((string)$_POST[$key]);
@@ -124,6 +144,20 @@ admin_header('Site Ayarları');
     <div class="form-group"><label>Video dosyası (MP4 / WEBM — maks. 60MB)</label><input type="file" name="hero_video_file" class="form-control" accept="video/mp4,video/webm"></div>
     <div class="form-group"><label>veya video adresi (https://...)</label><input type="text" name="hero_video_url" class="form-control" value="<?= e($hvIsFile ? '' : $hv) ?>" placeholder="https://.../hero.mp4"></div>
     <p class="hint">İkisini de boş bırakıp kaydederseniz video kaldırılır, banner'a dönülür.</p>
+    <button class="btn btn-primary">Kaydet</button>
+  </form>
+</div>
+
+<div class="admin-card">
+  <h2>Hero Görseli</h2>
+  <?php $hi = get_setting('hero_image', '') ?: '/img/hero-default.jpg'; ?>
+  <p class="hint">Ana sayfa açılışının (hero) arka plan görseli. <b>Video yüklüyse video öncelikli</b>; video yoksa bu görsel gösterilir. Geniş/yatay, yüksek çözünürlüklü bir kare en iyisi.</p>
+  <img src="<?= e($hi) ?>?v=<?= ASSET_VER ?>" style="max-width:320px;border-radius:10px;margin-bottom:.8rem;display:block">
+  <form method="POST" enctype="multipart/form-data">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="hero_image_pic">
+    <div class="form-group"><input type="file" name="hero_image" class="form-control" accept="image/*"></div>
+    <p class="hint">Boş gönderip kaydederseniz varsayılan görsele döner.</p>
     <button class="btn btn-primary">Kaydet</button>
   </form>
 </div>

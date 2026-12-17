@@ -54,9 +54,10 @@ foreach ($gallery as $g) {
     $usedCats[$g['category']] = true;
     if (!isset($catFirst[$g['category']])) $catFirst[$g['category']] = $g['image'];
 }
-$heroImg = '';
-foreach ($gallery as $g) { if ($g['featured']) { $heroImg = $g['image']; break; } }
+$heroImg = get_setting('hero_image', '');
+if (!$heroImg) { foreach ($gallery as $g) { if ($g['featured']) { $heroImg = $g['image']; break; } } }
 if (!$heroImg && $gallery) $heroImg = $gallery[0]['image'];
+if (!$heroImg) $heroImg = '/img/hero-default.jpg';   // varsayılan hero görseli (repoda gömülü)
 
 $ig    = ig_handle(get_setting('instagram', ''));
 $phone = get_setting('phone', '');
