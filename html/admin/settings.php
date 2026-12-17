@@ -58,6 +58,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('/admin/settings.php');
     }
 
+    if (($_POST['action'] ?? '') === 'hero_video') {
+        $path = upload_video($_FILES['hero_video_file'] ?? [], 'hero');
+        if ($path) {
+            delete_upload(get_setting('hero_video', ''));   // eski yüklenen dosyayı sil (sadece /uploads ise)
+            set_setting('hero_video', $path);
+            flash('Hero videosu yüklendi — ana sayfa artık sinematik oynatıyor.');
+        } else {
+            $url = trim((string) ($_POST['hero_video_url'] ?? ''));
+            if ($url === '') {
+                delete_upload(get_setting('hero_video', ''));
+                set_setting('hero_video', '');
+                flash('Hero videosu kaldırıldı — banner görünümüne dönüldü.');
+            } elseif (preg_match('~^https://~', $url)) {
+                $old = get_setting('hero_video', '');
+                if ($old !== $url) delete_upload($old);
+                set_setting('hero_video', $url);
+                flash('Hero video adresi kaydedildi.');
+            } else {
+                flash('Video yüklenemedi (MP4/WEBM, maks. 60MB) ya da geçerli bir https:// adresi girin.', 'danger');
+            }
+        }
+        redirect('/admin/settings.php');
+    }
+
     foreach ($fields as $key => $_) {
         if (array_key_exists($key, $_POST)) {
             $val = trim((string)$_POST[$key]);
@@ -82,6 +106,25 @@ admin_header('Site Ayarları');
     <input type="hidden" name="action" value="about_image">
     <div class="form-group"><input type="file" name="about_image" class="form-control" accept="image/*" required></div>
     <button class="btn btn-outline btn-sm">Görseli Yükle</button>
+  </form>
+</div>
+
+<div class="admin-card">
+  <h2>Hero Videosu (sinematik)</h2>
+  <?php $hv = get_setting('hero_video', ''); $hvIsFile = str_starts_with($hv, '/uploads/'); ?>
+  <?php if ($hv): ?>
+    <p class="hint">Durum: <b style="color:var(--gold-dk)">aktif</b> — ana sayfa hero'su arka planda video oynatıyor.</p>
+    <video src="<?= e($hv) ?>" muted loop playsinline controls style="max-width:320px;border-radius:10px;margin-bottom:.8rem;display:block"></video>
+  <?php else: ?>
+    <p class="hint">Video yok — hero şu an bordo <b>banner</b> görünümünde. Sinematik arka plan için <b>kısa (5–15 sn), sessiz, yatay</b> bir MP4 yükleyin ya da https:// adresi girin. (Ses otomatik kapalı başlar; ziyaretçi açabilir.)</p>
+  <?php endif; ?>
+  <form method="POST" enctype="multipart/form-data">
+    <?= csrf_field() ?>
+    <input type="hidden" name="action" value="hero_video">
+    <div class="form-group"><label>Video dosyası (MP4 / WEBM — maks. 60MB)</label><input type="file" name="hero_video_file" class="form-control" accept="video/mp4,video/webm"></div>
+    <div class="form-group"><label>veya video adresi (https://...)</label><input type="text" name="hero_video_url" class="form-control" value="<?= e($hvIsFile ? '' : $hv) ?>" placeholder="https://.../hero.mp4"></div>
+    <p class="hint">İkisini de boş bırakıp kaydederseniz video kaldırılır, banner'a dönülür.</p>
+    <button class="btn btn-primary">Kaydet</button>
   </form>
 </div>
 

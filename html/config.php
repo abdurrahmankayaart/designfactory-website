@@ -10,7 +10,7 @@ define('DB_PASS', getenv('DB_PASS') ?: 'guclu-sifre-degistir');
 define('ADMIN_PASSWORD', getenv('ADMIN_PASSWORD') ?: 'admin123');
 define('SITE_URL', rtrim(getenv('SITE_URL') ?: 'http://localhost:3000', '/'));
 define('UPLOAD_DIR', __DIR__ . '/uploads');
-define('ASSET_VER', '12');  // tüm sayfalarda tek cache-busting sürümü
+define('ASSET_VER', '13');  // tüm sayfalarda tek cache-busting sürümü
 
 // ── Galeri / hizmet kategorileri (slug => Görünen ad) ──────────
 const CATEGORIES = [
@@ -86,6 +86,31 @@ function ensure_schema(): void {
             INDEX idx_pub (published)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     } catch (Throwable $e) { error_log('posts migrasyon: ' . $e->getMessage()); }
+
+    // Eklemeli migrasyon — etkinlikler (etkinlik-bazlı portföy: çift adı · mekan · yıl + foto seti)
+    try {
+        db()->exec("CREATE TABLE IF NOT EXISTS events (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            title VARCHAR(160) NOT NULL,
+            slug VARCHAR(180) NOT NULL UNIQUE,
+            venue VARCHAR(160) DEFAULT '',
+            event_year VARCHAR(8) DEFAULT '',
+            cover VARCHAR(255) DEFAULT '',
+            description MEDIUMTEXT,
+            featured TINYINT(1) DEFAULT 0,
+            sort_order INT DEFAULT 0,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_ev_sort (sort_order)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        db()->exec("CREATE TABLE IF NOT EXISTS event_images (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            event_id INT NOT NULL,
+            image VARCHAR(255) NOT NULL,
+            sort_order INT DEFAULT 0,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_ei_event (event_id)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    } catch (Throwable $e) { error_log('events migrasyon: ' . $e->getMessage()); }
 }
 
 // ── Ayar okuma/yazma ───────────────────────────────────────────
@@ -126,6 +151,9 @@ function phone_raw(string $v): string { return preg_replace('/[^0-9+]/', '', $v)
 
 // Blog yazısı URL'i (temiz: /blog/<slug>)
 function post_url(string $slug): string { return '/blog/' . rawurlencode($slug); }
+
+// Etkinlik (iş/vaka) URL'i (temiz: /is/<slug>)
+function event_url(string $slug): string { return '/is/' . rawurlencode($slug); }
 
 // Metinden kısa özet üret
 function excerpt_of(string $text, int $len = 160): string {
@@ -323,6 +351,22 @@ function delete_upload(?string $path): void {
     if (!$path) return;
     $real = UPLOAD_DIR . '/' . basename($path);
     if (str_starts_with($path, '/uploads/') && is_file($real)) @unlink($real);
+}
+
+// ── Video yükleme (hero arka plan videosu — küçültme yok) ──────
+function upload_video(array $file, string $prefix = 'video'): ?string {
+    if (empty($file['tmp_name']) || ($file['error'] ?? 1) !== UPLOAD_ERR_OK) return null;
+    if (($file['size'] ?? 0) > 60 * 1024 * 1024) return null;   // maks. 60MB
+    $allowed = ['video/mp4' => 'mp4', 'video/webm' => 'webm'];
+    $finfo = finfo_open(FILEINFO_MIME_TYPE);
+    $mime  = finfo_file($finfo, $file['tmp_name']);
+    finfo_close($finfo);
+    if (!isset($allowed[$mime])) return null;
+    if (!is_dir(UPLOAD_DIR)) @mkdir(UPLOAD_DIR, 0777, true);
+    $name = $prefix . '-' . bin2hex(random_bytes(8)) . '.' . $allowed[$mime];
+    $dest = UPLOAD_DIR . '/' . $name;
+    if (!move_uploaded_file($file['tmp_name'], $dest)) return null;
+    return '/uploads/' . $name;
 }
 
 // Yüklenen görseli web boyutuna küçült (GD) — yerinde yeniden kaydeder

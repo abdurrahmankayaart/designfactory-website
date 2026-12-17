@@ -37,6 +37,9 @@ $services = db()->query('SELECT * FROM services ORDER BY sort_order, id')->fetch
 $gallery  = db()->query('SELECT * FROM gallery ORDER BY featured DESC, sort_order, id DESC')->fetchAll();
 try { $blogPosts = db()->query('SELECT * FROM posts WHERE published=1 ORDER BY created_at DESC, id DESC LIMIT 3')->fetchAll(); }
 catch (Throwable) { $blogPosts = []; }
+try { $events = db()->query('SELECT e.*, (SELECT COUNT(*) FROM event_images ei WHERE ei.event_id=e.id) AS photo_count FROM events e ORDER BY e.featured DESC, e.sort_order, e.id DESC')->fetchAll(); }
+catch (Throwable) { $events = []; }
+$heroVideo = get_setting('hero_video', '');
 
 $faqs = [
   ['Hangi şehir ve mekanlarda hizmet veriyorsunuz?', 'İstanbul başta olmak üzere düğün salonları, oteller, kır bahçeleri ve açık alanlarda kurulum yapıyoruz. Biz bir mekan değil, mekanınıza gelen tasarım ekibiyiz.'],
@@ -121,9 +124,18 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
 <?php include __DIR__ . '/partials/nav.php'; ?>
 
 <!-- ── Hero ── -->
-<header class="hero" id="top">
+<header class="hero<?= $heroVideo ? ' has-video' : '' ?>" id="top">
   <div class="hero-band">
-    <?php if ($heroImg): ?><img class="hero-bg" src="<?= e($heroImg) ?>" alt="<?= e($siteName) ?>"><?php endif; ?>
+    <?php if ($heroVideo): ?>
+      <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="metadata"<?= $heroImg ? ' poster="'.e($heroImg).'"' : '' ?>>
+        <source src="<?= e($heroVideo) ?>" type="<?= str_ends_with($heroVideo, '.webm') ? 'video/webm' : 'video/mp4' ?>">
+      </video>
+      <span class="hero-video-ov"></span>
+      <button class="hero-mute" id="heroMute" type="button" data-muted="1" aria-label="Sesi aç / kapat">
+        <svg class="ic ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
+        <svg class="ic ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+      </button>
+    <?php elseif ($heroImg): ?><img class="hero-bg" src="<?= e($heroImg) ?>" alt="<?= e($siteName) ?>"><?php endif; ?>
     <span class="frame"></span>
     <span class="kicker"><?= e($tagline ?: 'Etkinlik Tasarımı & Organizasyonu') ?></span>
     <h1 class="hero-title">
@@ -197,6 +209,24 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
       <span class="kicker"><span class="num">(03)</span> Portföy</span>
       <h2>Seçili <em>işlerimiz</em></h2>
     </div>
+    <?php if ($events): ?>
+    <div class="ev-grid rv">
+      <?php foreach ($events as $ev):
+        $meta = trim(($ev['venue'] ?: '') . ($ev['venue'] && $ev['event_year'] ? ' · ' : '') . ($ev['event_year'] ?: '')); ?>
+      <a class="ev-card" href="<?= e(event_url($ev['slug'])) ?>">
+        <div class="ev-cover">
+          <?php if ($ev['cover']): ?><img src="<?= e($ev['cover']) ?>" alt="<?= e($ev['title']) ?>" loading="lazy"><?php endif; ?>
+          <span class="ev-frame"></span>
+        </div>
+        <div class="ev-info">
+          <h3><?= e($ev['title']) ?></h3>
+          <?php if ($meta): ?><span class="ev-sub"><?= e($meta) ?></span><?php endif; ?>
+          <span class="ev-go"><?= (int)$ev['photo_count'] ? ((int)$ev['photo_count'].' kare') : 'Detay' ?> <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+        </div>
+      </a>
+      <?php endforeach; ?>
+    </div>
+    <?php else: ?>
     <div class="work-body rv">
       <div class="work-cats">
         <?php $ci=0; foreach (CATEGORIES as $slug => $label): $img = $catFirst[$slug] ?? ''; ?>
@@ -222,6 +252,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
         </div>
       </div>
     </div>
+    <?php endif; ?>
   </div>
 </section>
 

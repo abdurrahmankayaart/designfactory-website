@@ -60,6 +60,31 @@ CREATE TABLE IF NOT EXISTS posts (
     INDEX idx_pub (published)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ── Etkinlikler (gerçek iş/vaka: çift adı · mekan · yıl + foto seti) ──
+CREATE TABLE IF NOT EXISTS events (
+    id          INT AUTO_INCREMENT PRIMARY KEY,
+    title       VARCHAR(160) NOT NULL,
+    slug        VARCHAR(180) NOT NULL UNIQUE,
+    venue       VARCHAR(160) DEFAULT '',
+    event_year  VARCHAR(8) DEFAULT '',
+    cover       VARCHAR(255) DEFAULT '',
+    description MEDIUMTEXT,
+    featured    TINYINT(1) DEFAULT 0,
+    sort_order  INT DEFAULT 0,
+    created_at  DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_ev_sort (sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ── Etkinlik fotoğrafları ──────────────────────────────────────
+CREATE TABLE IF NOT EXISTS event_images (
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    event_id   INT NOT NULL,
+    image      VARCHAR(255) NOT NULL,
+    sort_order INT DEFAULT 0,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_ei_event (event_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ── Varsayılan ayarlar ─────────────────────────────────────────
 INSERT IGNORE INTO settings (`key`,`value`) VALUES
 ('site_name',      'Design Factory'),

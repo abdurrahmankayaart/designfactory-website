@@ -18,7 +18,7 @@ COPY docker/apache-site.conf /etc/apache2/conf-available/site.conf
 RUN a2enconf site
 
 # PHP upload limitleri
-RUN printf '%s\n' "upload_max_filesize=25M" "post_max_size=30M" "memory_limit=256M" \
+RUN printf '%s\n' "upload_max_filesize=64M" "post_max_size=70M" "memory_limit=256M" \
     > /usr/local/etc/php/conf.d/uploads.ini
 
 # PHP güvenlik sertleştirme (zz- öneki en son yüklenir, önceki ayarları ezer)

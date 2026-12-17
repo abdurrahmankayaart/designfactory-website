@@ -18,7 +18,7 @@ const nav = document.getElementById('nav');
 let lastY = 0;
 window.addEventListener('scroll', () => {
   const y = window.scrollY;
-  nav.classList.toggle('solid', y > 40);
+  nav.classList.toggle('solid', document.body.classList.contains('nav-solid') || y > 40);
   if (y > 160 && y > lastY) nav.classList.add('hide'); else nav.classList.remove('hide');
   lastY = y;
 }, { passive: true });
@@ -65,6 +65,16 @@ document.getElementById('workNext')?.addEventListener('click', () => showCat(wi 
 // İlk aktif kategoriyi (görseli olan) seç
 const firstWithImg = cats.findIndex(c => c.dataset.img);
 if (firstWithImg > 0) showCat(firstWithImg);
+
+// ── Hero video: ses aç/kapat ──
+const heroVideo = document.getElementById('heroVideo');
+const heroMute = document.getElementById('heroMute');
+heroMute?.addEventListener('click', () => {
+  if (!heroVideo) return;
+  heroVideo.muted = !heroVideo.muted;
+  heroMute.dataset.muted = heroVideo.muted ? '1' : '0';
+  if (!heroVideo.muted) { heroVideo.play?.().catch(() => {}); }
+});
 
 // ── Galeri filtresi ──
 const chips = document.querySelectorAll('.g-filter button');

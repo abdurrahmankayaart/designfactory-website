@@ -4,6 +4,7 @@
   <nav class="admin-nav">
     <a href="/admin/index.php"    class="<?= $cur==='index.php'?'active':'' ?>">Panel</a>
     <a href="/admin/gallery.php"  class="<?= $cur==='gallery.php'?'active':'' ?>">Galeri</a>
+    <a href="/admin/events.php"   class="<?= $cur==='events.php'?'active':'' ?>">Etkinlikler</a>
     <a href="/admin/blog.php"     class="<?= $cur==='blog.php'?'active':'' ?>">Blog</a>
     <a href="/admin/services.php" class="<?= $cur==='services.php'?'active':'' ?>">Hizmetler</a>
     <a href="/admin/messages.php" class="<?= $cur==='messages.php'?'active':'' ?>">Mesajlar<?php if($unread):?><span class="badge"><?= $unread ?></span><?php endif;?></a>
