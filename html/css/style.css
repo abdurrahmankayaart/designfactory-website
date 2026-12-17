@@ -135,7 +135,13 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:500;line-height:1;letter-spac
 .nav-dd-menu a::after{display:none !important}
 .nav-dd-menu a:hover{background:var(--bg-3);color:var(--ink)}
 .hero-dark .nav:not(.solid) .nav-dd-t{color:#fff}
+.hero-dark .nav:not(.solid) .nav-dd-menu a{color:var(--ink-soft)}
+.hero-dark .nav:not(.solid) .nav-dd-menu a:hover{color:var(--ink)}
 @media(max-width:900px){
+  /* Mobil çekmece beyaz zemin: hero koyu olsa da linkler koyu kalsın */
+  .hero-dark .nav:not(.solid) .nav-links a{color:var(--ink-soft)}
+  .hero-dark .nav:not(.solid) .nav-links a.navcta{color:var(--ink);border-color:var(--ink)}
+  .hero-dark .nav:not(.solid) .nav-dd-t{color:var(--ink-soft)}
   .nav-dd{flex-direction:column;align-items:flex-start;width:100%}
   .nav-dd-t{font-size:.95rem;width:100%;justify-content:space-between;padding:0}
   .nav-dd-menu{position:static;transform:none;opacity:1;visibility:visible;box-shadow:none;border:0;background:none;
