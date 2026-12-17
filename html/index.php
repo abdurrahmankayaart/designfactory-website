@@ -119,34 +119,36 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
   </script>
   <?= ga_snippet() ?>
 </head>
-<body>
+<body class="hero-dark">
 
 <!-- ── Nav ── -->
 <?php include __DIR__ . '/partials/nav.php'; ?>
 
 <!-- ── Hero ── -->
-<header class="hero<?= $heroVideo ? ' has-video' : '' ?>" id="top">
-  <div class="hero-band">
-    <?php if ($heroVideo): ?>
-      <video class="hero-video" id="heroVideo" autoplay muted loop playsinline preload="metadata"<?= $heroImg ? ' poster="'.e($heroImg).'"' : '' ?>>
-        <source src="<?= e($heroVideo) ?>" type="<?= str_ends_with($heroVideo, '.webm') ? 'video/webm' : 'video/mp4' ?>">
-      </video>
-      <span class="hero-video-ov"></span>
-      <button class="hero-mute" id="heroMute" type="button" data-muted="1" aria-label="Sesi aç / kapat">
-        <svg class="ic ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
-        <svg class="ic ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
-      </button>
-    <?php elseif ($heroImg): ?><img class="hero-bg" src="<?= e($heroImg) ?>" alt="<?= e($siteName) ?>"><?php endif; ?>
-    <span class="frame"></span>
+<header class="hero" id="top">
+  <?php if ($heroVideo): ?>
+    <video class="hero-media" id="heroVideo" autoplay muted loop playsinline preload="metadata"<?= $heroImg ? ' poster="'.e($heroImg).'"' : '' ?>>
+      <source src="<?= e($heroVideo) ?>" type="<?= str_ends_with($heroVideo, '.webm') ? 'video/webm' : 'video/mp4' ?>">
+    </video>
+    <button class="hero-mute" id="heroMute" type="button" data-muted="1" aria-label="Sesi aç / kapat">
+      <svg class="ic ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
+      <svg class="ic ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
+    </button>
+  <?php else: ?>
+    <img class="hero-media" src="<?= e($heroImg) ?>" alt="<?= e($siteName) ?>">
+  <?php endif; ?>
+  <span class="hero-scrim"></span>
+  <span class="frame"></span>
+  <div class="hero-inner">
     <span class="kicker"><?= e($tagline ?: 'Etkinlik Tasarımı & Organizasyonu') ?></span>
     <h1 class="hero-title">
       <?php foreach ($lines as $ln): ?><span class="ln"><span><?= e($ln) ?></span></span><?php endforeach; ?>
     </h1>
-  </div>
-  <p class="hero-sub"><?= e(get_setting('hero_subtitle', '')) ?></p>
-  <div class="hero-actions">
-    <a href="#iletisim" class="btn btn-fill">Teklif Al <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a>
-    <a href="#isler" class="btn">İşlerimiz</a>
+    <p class="hero-sub"><?= e(get_setting('hero_subtitle', '')) ?></p>
+    <div class="hero-actions">
+      <a href="#iletisim" class="btn btn-fill">Teklif Al <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a>
+      <a href="#isler" class="btn btn-light">İşlerimiz</a>
+    </div>
   </div>
   <a href="#hizmetler" class="scroll-cue" aria-label="Aşağı"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
 </header>
