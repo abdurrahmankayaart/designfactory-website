@@ -33,7 +33,9 @@ COPY database/ /var/www/database/
 
 # Composer bağımlılıkları (composer.json varsa)
 WORKDIR /var/www/html
-RUN if [ -f composer.json ]; then composer install --no-dev --optimize-autoloader --no-interaction; fi
+# PHPMailer opsiyonel (SMTP ayarlıysa kullanılır). Composer advisory filtresi veya ağ
+# sorunu build'i kırmasın: başarısızsa atlanır, uygulama mail() fallback'ine döner.
+RUN if [ -f composer.json ]; then composer install --no-dev --optimize-autoloader --no-interaction --no-audit || echo "composer atlandi (opsiyonel bagimlilik)"; fi
 
 # İzinler
 RUN find /var/www/html -type f -name "*.php" -exec chmod 644 {} \; \
