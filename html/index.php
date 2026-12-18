@@ -161,6 +161,11 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
       <h2>Mekânı değil, <em>atmosferi</em> kuruyoruz</h2>
       <p><?= e($siteName) ?>; düğün, nişan ve kına gecelerinizde konsept tasarımından kuruluma uzanan uçtan uca bir dekor stüdyosudur. Her etkinliği, çiftin tarzına ve mekânın ruhuna göre sıfırdan tasarlıyoruz.</p>
       <p>Arka plan ve sahneden zemin kaplamasına, masa dekorundan aydınlatmaya kadar her yüzeyi tek elden hazırlıyor; kurulum ve sökümü biz üstleniyoruz. Size yalnızca anın tadını çıkarmak kalıyor.</p>
+      <div class="about-stats">
+        <div><b>2015</b><span>Bu yıldan beri</span></div>
+        <div><b>500+</b><span>Tamamlanan etkinlik</span></div>
+        <div><b>İstanbul</b><span>&amp; Türkiye geneli</span></div>
+      </div>
     </div>
     <ul class="about-feats rv rv-d1">
       <li><span class="af-n">01</span><div class="af-t"><b>Tek elden çözüm</b><p>Konsept, tasarım, kurulum ve söküm — hepsi tek ekipte.</p></div></li>
