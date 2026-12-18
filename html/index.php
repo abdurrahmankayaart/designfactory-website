@@ -467,7 +467,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
           </div>
           <div class="fg"><label><?= t('form_msg') ?></label><textarea name="message" class="ctrl" placeholder="<?= e(t('form_msg_ph')) ?>"><?= e($_POST['message'] ?? '') ?></textarea></div>
           <button type="submit" class="btn btn-fill btn-block"><?= t('form_submit') ?> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></button>
-          <p class="form-note"><?= t('form_note') ?> <a href="/gizlilik.php"><?= t('kvkk') ?></a>.</p>
+          <p class="form-note"><?= t('form_note') ?> <a href="/gizlilik.php<?= lang_q() ?>"><?= t('kvkk') ?></a>.</p>
         </form>
       </div>
     </div>

@@ -11,12 +11,16 @@ const LANGS = ['tr' => 'TR', 'en' => 'EN'];
 function cur_lang(): string {
     static $lang = null;
     if ($lang !== null) return $lang;
-    $l = $_GET['lang'] ?? $_COOKIE['lang'] ?? 'tr';
+    // Varsayılan HEP Türkçe. EN yalnızca URL'de ?lang=en varsa.
+    // Çerez/otomatik algılama YOK — site kendiliğinden İngilizce açılmaz.
+    $l = $_GET['lang'] ?? 'tr';
     if (!isset(LANGS[$l])) $l = 'tr';
-    if (isset($_GET['lang']) && isset(LANGS[$_GET['lang']]) && !headers_sent()) {
-        setcookie('lang', $l, time() + 31536000, '/');
-    }
     return $lang = $l;
+}
+
+// EN seçiliyken sayfa-değiştiren linklerde dili taşımak için ekleme (?lang=en)
+function lang_q(): string {
+    return cur_lang() === 'en' ? '?lang=en' : '';
 }
 
 function t(string $key): string {

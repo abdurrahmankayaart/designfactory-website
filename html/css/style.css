@@ -66,7 +66,8 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:500;line-height:1;letter-spac
 .nav-links a:not(.navcta):hover::after{width:100%}
 .nav-links a.navcta{border:1px solid var(--ink);padding:.55rem 1.2rem;border-radius:999px}
 .nav-links a.navcta:hover{background:var(--ink);color:var(--bg)}
-.nav-lang{display:flex;align-items:center;gap:.45rem;margin-left:.3rem}
+.nav-left{display:flex;align-items:center;gap:1.1rem}
+.nav-lang{display:flex;align-items:center;gap:.45rem}
 .nav-lang a{font-size:.72rem;letter-spacing:.1em;opacity:.5}
 .nav-lang a.on{opacity:1;color:var(--gold);font-weight:600}
 .nav-lang a::after{display:none !important}
