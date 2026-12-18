@@ -371,8 +371,10 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
 <?php endif; ?>
 
 <?php if ($ig):
-  $igShots  = ig_media(8);   // canlı IG gönderileri (Graph API token'ı varsa); yoksa aşağıdaki CTA gösterilir
+  $igShots  = ig_media(8);   // canlı IG gönderileri (Graph API token'ı varsa); yoksa resmi embed'ler gösterilir
   $igVenues = ['Elite World Hotel', 'Sheraton Esenyurt', 'Livia', 'Lionel Hotel', 'Henna Night'];
+  // Tokensız: Instagram resmi gönderi embed kodları (yeni gönderi çıkınca buradan güncelle)
+  $igPosts  = ['DbZMVqCsLG4', 'De2rAC1DTjU', 'Deyl5-VjUlG', 'DexX_1djQx9', 'DeWvGcnjK-O', 'DdreHq5DEAY'];
 ?>
 <!-- ── Instagram ── -->
 <section class="ig-section" id="instagram">
@@ -392,15 +394,14 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
       </a>
       <?php endforeach; ?>
     </div>
-    <?php else: ?>
-    <a class="ig-cta rv" href="https://instagram.com/<?= e($ig) ?>" target="_blank" rel="noopener" aria-label="Instagram @<?= e($ig) ?>">
-      <span class="ig-cta-ic"><?= social_svg('instagram') ?></span>
-      <span class="ig-cta-tx">
-        <b>@<?= e($ig) ?></b>
-        <span><?= t('ig_followers') ?> · <?= t('ig_cta_sub') ?></span>
-      </span>
-      <span class="ig-cta-go" aria-hidden="true">→</span>
-    </a>
+    <?php elseif ($igPosts): ?>
+    <div class="ig-embeds rv">
+      <?php foreach ($igPosts as $code): ?>
+      <div class="ig-embed">
+        <iframe src="https://www.instagram.com/p/<?= e($code) ?>/embed/" title="Instagram" loading="lazy" frameborder="0" scrolling="no" allowtransparency="true"></iframe>
+      </div>
+      <?php endforeach; ?>
+    </div>
     <div class="ig-venues rv rv-d1">
       <span class="ig-venues-lbl"><?= t('ig_venues_lbl') ?></span>
       <div class="ig-venues-row">
