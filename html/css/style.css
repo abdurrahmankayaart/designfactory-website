@@ -529,9 +529,21 @@ table.admin-table{width:100%;border-collapse:collapse}
 
 /* ── Instagram bölümü ── */
 .ig-section{padding:clamp(4rem,8vw,7rem) 0;background:var(--bg-3)}
-.ig-section.ig-empty{padding-block:clamp(2.6rem,6vw,4rem)}
-.ig-section.ig-empty .ig-head{margin-bottom:0}
 .ig-head{text-align:center;max-width:620px;margin:0 auto clamp(2rem,4vw,3rem)}
+/* Instagram CTA (gönderi yoksa) */
+.ig-cta{max-width:580px;margin:0 auto;display:flex;align-items:center;gap:1.1rem;padding:1.05rem 1.3rem;border-radius:18px;background:var(--bg);border:1px solid var(--line);text-decoration:none;color:var(--ink);transition:transform .35s var(--ease),box-shadow .35s var(--ease),border-color .35s}
+.ig-cta:hover{transform:translateY(-3px);box-shadow:0 18px 44px -24px rgba(0,0,0,.4);border-color:transparent}
+.ig-cta-ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(45deg,#f09433,#e6683c 28%,#dc2743 50%,#cc2366 72%,#bc1888);color:#fff}
+.ig-cta-ic svg{width:26px;height:26px}
+.ig-cta-tx{display:flex;flex-direction:column;gap:.15rem;flex:1;min-width:0;text-align:left}
+.ig-cta-tx b{font-family:var(--sans);font-weight:700;font-size:1.05rem;color:var(--ink)}
+.ig-cta-tx span{font-family:var(--sans);font-size:.82rem;color:var(--muted);line-height:1.4}
+.ig-cta-go{flex:none;font-size:1.3rem;color:var(--gold);transition:transform .35s var(--ease)}
+.ig-cta:hover .ig-cta-go{transform:translateX(4px)}
+.ig-venues{max-width:720px;margin:2.2rem auto 0;text-align:center}
+.ig-venues-lbl{display:block;font-family:var(--sans);font-size:.7rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:.9rem}
+.ig-venues-row{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem}
+.ig-chip{font-family:var(--sans);font-size:.8rem;color:var(--ink-soft);border:1px solid var(--line);border-radius:999px;padding:.4rem .9rem;background:var(--bg)}
 .ig-head p{margin:1rem auto 1.6rem;color:var(--muted);max-width:46ch}
 .ig-follow{display:inline-flex;align-items:center;gap:.55rem}
 .ig-follow svg{width:20px;height:20px}

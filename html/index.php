@@ -371,15 +371,11 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
 <?php endif; ?>
 
 <?php if ($ig):
-  $igLive  = ig_media(8);                         // canlı gönderiler (token varsa)
-  $igShots = $igLive ?: array_map(fn($g) => [     // yoksa galeriden
-      'image'     => $g['image'],
-      'permalink' => 'https://instagram.com/' . $ig,
-      'caption'   => $g['caption'] ?? '',
-  ], array_slice($gallery, 0, 8));
+  $igShots  = ig_media(8);   // canlı IG gönderileri (Graph API token'ı varsa); yoksa aşağıdaki CTA gösterilir
+  $igVenues = ['Elite World Hotel', 'Sheraton Esenyurt', 'Livia', 'Lionel Hotel', 'Henna Night'];
 ?>
 <!-- ── Instagram ── -->
-<section class="ig-section<?= $igShots ? '' : ' ig-empty' ?>" id="instagram">
+<section class="ig-section" id="instagram">
   <div class="wrap">
     <div class="ig-head rv">
       <span class="kicker"><?= t('ig_kicker') ?></span>
@@ -395,6 +391,21 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
         <span class="ig-ov"><?= social_svg('instagram') ?></span>
       </a>
       <?php endforeach; ?>
+    </div>
+    <?php else: ?>
+    <a class="ig-cta rv" href="https://instagram.com/<?= e($ig) ?>" target="_blank" rel="noopener" aria-label="Instagram @<?= e($ig) ?>">
+      <span class="ig-cta-ic"><?= social_svg('instagram') ?></span>
+      <span class="ig-cta-tx">
+        <b>@<?= e($ig) ?></b>
+        <span><?= t('ig_followers') ?> · <?= t('ig_cta_sub') ?></span>
+      </span>
+      <span class="ig-cta-go" aria-hidden="true">→</span>
+    </a>
+    <div class="ig-venues rv rv-d1">
+      <span class="ig-venues-lbl"><?= t('ig_venues_lbl') ?></span>
+      <div class="ig-venues-row">
+        <?php foreach ($igVenues as $v): ?><span class="ig-chip"><?= e($v) ?></span><?php endforeach; ?>
+      </div>
     </div>
     <?php endif; ?>
   </div>

@@ -147,6 +147,8 @@ const I18N = [
     'ig_kicker' => 'Instagram', 'ig_follow_suffix' => 'bizi takip edin',
     'ig_intro' => 'En yeni kurulumlarımızı, sahne arkasını ve mutlu anları Instagram\'da paylaşıyoruz.',
     'ig_follow' => 'Takip Et',
+    'ig_followers' => '14.000+ takipçi', 'ig_cta_sub' => 'En güncel kurulumlar ve mutlu anlar burada.',
+    'ig_venues_lbl' => 'Çalıştığımız mekanlardan',
     // CTA
     'cta_kicker' => 'Başlayalım', 'cta_h2' => 'Hayalinizi <em>kuralım</em>',
     'cta_quote' => 'Teklif Al', 'cta_wa' => 'WhatsApp',
@@ -251,6 +253,8 @@ const I18N = [
     'ig_kicker' => 'Instagram', 'ig_follow_suffix' => 'follow us',
     'ig_intro' => 'We share our latest setups, behind-the-scenes and happy moments on Instagram.',
     'ig_follow' => 'Follow',
+    'ig_followers' => '14,000+ followers', 'ig_cta_sub' => 'Latest setups and happy moments here.',
+    'ig_venues_lbl' => 'Venues we have worked with',
     'cta_kicker' => 'Let\'s Start', 'cta_h2' => 'Let\'s <em>build</em> your dream',
     'cta_quote' => 'Get a Quote', 'cta_wa' => 'WhatsApp',
     'con_kicker' => 'Contact', 'con_h2' => 'Let\'s talk',
