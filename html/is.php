@@ -44,7 +44,7 @@ $img   = $cover ? SITE_URL . $cover : SITE_URL . '/og-image.jpg';
   <meta name="twitter:card" content="summary_large_image">
   <meta name="theme-color" content="#E8E6EC">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mulish:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spectral:ital,wght@0,400;0,500;0,600;1,400;1,500;1,600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/css/style.css?v=<?= ASSET_VER ?>">
   <script type="application/ld+json">
   <?= json_encode([
