@@ -397,11 +397,10 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
     <?php elseif ($igPosts): ?>
     <div class="ig-embeds rv">
       <?php foreach ($igPosts as $code): ?>
-      <div class="ig-embed">
-        <iframe src="https://www.instagram.com/p/<?= e($code) ?>/embed/" title="Instagram" loading="lazy" frameborder="0" scrolling="no" allowtransparency="true"></iframe>
-      </div>
+      <blockquote class="instagram-media ig-embed" data-instgrm-permalink="https://www.instagram.com/p/<?= e($code) ?>/" data-instgrm-version="14"></blockquote>
       <?php endforeach; ?>
     </div>
+    <script async src="https://www.instagram.com/embed.js"></script>
     <div class="ig-venues rv rv-d1">
       <span class="ig-venues-lbl"><?= t('ig_venues_lbl') ?></span>
       <div class="ig-venues-row">
