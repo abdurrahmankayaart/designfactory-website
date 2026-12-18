@@ -22,7 +22,7 @@ $desc     = $post['excerpt'] ?: excerpt_of($post['content'], 160);
 $img      = $post['image'] ? SITE_URL . $post['image'] : SITE_URL . '/og-image.jpg';
 ?>
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="<?= cur_lang() ?>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -56,7 +56,7 @@ $img      = $post['image'] ? SITE_URL . $post['image'] : SITE_URL . '/og-image.j
 
 <main class="post">
   <div class="wrap post-wrap">
-    <a href="/blog.php" class="post-back">← Tüm yazılar</a>
+    <a href="/blog.php<?= lang_q() ?>" class="post-back">← <?= t('all_posts') ?></a>
     <div class="post-head">
       <time datetime="<?= e(date('Y-m-d', strtotime($post['created_at']))) ?>"><?= e(date('d.m.Y', strtotime($post['created_at']))) ?></time>
       <h1><?= e($post['title']) ?></h1>
@@ -68,7 +68,7 @@ $img      = $post['image'] ? SITE_URL . $post['image'] : SITE_URL . '/og-image.j
       <?php endforeach; ?>
     </div>
     <div style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--line)">
-      <a href="/#iletisim" class="btn btn-gold">Etkinliğiniz için teklif alın →</a>
+      <a href="/<?= lang_q() ?>#iletisim" class="btn btn-gold"><?= t('post_cta') ?></a>
     </div>
   </div>
 </main>

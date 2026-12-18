@@ -6,11 +6,11 @@ $email = get_setting('email', '');
 $phone = get_setting('phone', '');
 ?>
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="<?= cur_lang() ?>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gizlilik &amp; KVKK — <?= e($siteName) ?></title>
+  <title><?= t('kvkk') ?> — <?= e($siteName) ?></title>
   <meta name="robots" content="index,follow">
   <link rel="canonical" href="<?= e(SITE_URL) ?>/gizlilik.php">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -29,46 +29,46 @@ $phone = get_setting('phone', '');
 </head>
 <body>
 <div class="wrap legal">
-  <a href="/" class="back">← <?= e($siteName) ?></a>
-  <h1>Gizlilik &amp; KVKK Aydınlatma Metni</h1>
-  <p class="upd">Son güncelleme: <?= date('d.m.Y') ?></p>
+  <a href="/<?= lang_q() ?>" class="back">← <?= e($siteName) ?></a>
+  <h1><?= t('lg_h1') ?></h1>
+  <p class="upd"><?= t('lg_updated') ?> <?= date('d.m.Y') ?></p>
 
-  <h2>1. Veri Sorumlusu</h2>
-  <p><?= e($siteName) ?>, bu internet sitesi üzerinden ilettiğiniz kişisel verilerin işlenmesinde 6698 sayılı Kişisel Verilerin Korunması Kanunu (KVKK) kapsamında veri sorumlusudur.</p>
+  <h2><?= t('lg_s1') ?></h2>
+  <p><?= sprintf(t('lg_p1'), e($siteName)) ?></p>
 
-  <h2>2. Hangi Verileri Topluyoruz?</h2>
-  <p>İletişim/teklif formunu doldurduğunuzda yalnızca size dönüş yapabilmek için gerekli bilgileri topluyoruz:</p>
+  <h2><?= t('lg_s2') ?></h2>
+  <p><?= t('lg_p2') ?></p>
   <ul>
-    <li>Ad soyad</li>
-    <li>Telefon numarası ve/veya e-posta adresi</li>
-    <li>Organizasyon türü, tarihi ve mesajınızda paylaştığınız bilgiler</li>
+    <li><?= t('lg_l2a') ?></li>
+    <li><?= t('lg_l2b') ?></li>
+    <li><?= t('lg_l2c') ?></li>
   </ul>
 
-  <h2>3. Verileri Hangi Amaçla İşliyoruz?</h2>
+  <h2><?= t('lg_s3') ?></h2>
   <ul>
-    <li>Talebinize dönüş yapmak, keşif ve fiyat teklifi sunmak</li>
-    <li>Hizmetlerimiz hakkında bilgilendirme ve organizasyon sürecini yürütmek</li>
-    <li>Yasal yükümlülüklerimizi yerine getirmek</li>
+    <li><?= t('lg_l3a') ?></li>
+    <li><?= t('lg_l3b') ?></li>
+    <li><?= t('lg_l3c') ?></li>
   </ul>
 
-  <h2>4. Verilerin Aktarımı</h2>
-  <p>Kişisel verileriniz, pazarlama amacıyla üçüncü kişilerle paylaşılmaz. Yalnızca hizmetin sunulması için gerekli olduğunda (ör. e-posta altyapısı) ve yasal zorunluluk hâlinde yetkili kurumlarla paylaşılabilir.</p>
+  <h2><?= t('lg_s4') ?></h2>
+  <p><?= t('lg_p4') ?></p>
 
-  <h2>5. Saklama Süresi</h2>
-  <p>Verileriniz, işleme amacının gerektirdiği süre boyunca ve ilgili mevzuattaki süreler kadar saklanır; amaç ortadan kalktığında silinir veya anonim hâle getirilir.</p>
+  <h2><?= t('lg_s5') ?></h2>
+  <p><?= t('lg_p5') ?></p>
 
-  <h2>6. Çerezler</h2>
-  <p>Site, temel işlevler ve (etkinleştirilmişse) anonim ziyaret istatistikleri için çerez kullanabilir. Tarayıcı ayarlarınızdan çerezleri yönetebilirsiniz.</p>
+  <h2><?= t('lg_s6') ?></h2>
+  <p><?= t('lg_p6') ?></p>
 
-  <h2>7. Haklarınız</h2>
-  <p>KVKK'nın 11. maddesi uyarınca; verilerinize erişme, düzeltilmesini veya silinmesini isteme ve işlenmesine itiraz etme haklarına sahipsiniz. Taleplerinizi aşağıdaki iletişim kanallarından iletebilirsiniz:</p>
+  <h2><?= t('lg_s7') ?></h2>
+  <p><?= t('lg_p7') ?></p>
   <ul>
-    <?php if ($phone): ?><li>Telefon: <?= e($phone) ?></li><?php endif; ?>
-    <?php if ($email): ?><li>E-posta: <a href="mailto:<?= e($email) ?>"><?= e($email) ?></a></li><?php endif; ?>
-    <li>WhatsApp üzerinden de ulaşabilirsiniz.</li>
+    <?php if ($phone): ?><li><?= t('lbl_phone') ?>: <?= e($phone) ?></li><?php endif; ?>
+    <?php if ($email): ?><li><?= t('lbl_email') ?>: <a href="mailto:<?= e($email) ?>"><?= e($email) ?></a></li><?php endif; ?>
+    <li><?= t('lg_wa') ?></li>
   </ul>
 
-  <p style="margin-top:2.4rem"><a href="/">← Ana sayfaya dön</a></p>
+  <p style="margin-top:2.4rem"><a href="/<?= lang_q() ?>">← <?= t('back_home') ?></a></p>
 </div>
 </body>
 </html>

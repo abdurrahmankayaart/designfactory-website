@@ -25,11 +25,11 @@ $navHome  = '/';
 
 $sub   = trim(($event['venue'] ?: '') . ($event['venue'] && $event['event_year'] ? ' · ' : '') . ($event['event_year'] ?: ''));
 $cover = $event['cover'] ?: ($imgs[0]['image'] ?? '');
-$desc  = $event['description'] ? excerpt_of($event['description'], 160) : trim($event['title'] . ($sub ? ' · ' . $sub : '') . ' — ' . $siteName . ' portföyünden.');
+$desc  = $event['description'] ? excerpt_of($event['description'], 160) : trim($event['title'] . ($sub ? ' · ' . $sub : '') . ' — ' . $siteName . ' ' . t('ev_from') . '.');
 $img   = $cover ? SITE_URL . $cover : SITE_URL . '/og-image.jpg';
 ?>
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="<?= cur_lang() ?>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -64,8 +64,8 @@ $img   = $cover ? SITE_URL . $cover : SITE_URL . '/og-image.jpg';
 <main class="ev-page">
   <header class="ev-hero"<?= $cover ? ' style="--ev-cover:url(\'' . e($cover) . '\')"' : '' ?>>
     <div class="wrap">
-      <a href="/#isler" class="post-back">← Tüm işler</a>
-      <span class="kicker">Portföy</span>
+      <a href="/<?= lang_q() ?>#isler" class="post-back">← <?= t('ev_back') ?></a>
+      <span class="kicker"><?= t('works_kicker') ?></span>
       <h1><?= e($event['title']) ?></h1>
       <?php if ($sub): ?><p class="ev-hero-sub"><?= e($sub) ?></p><?php endif; ?>
     </div>
@@ -89,11 +89,11 @@ $img   = $cover ? SITE_URL . $cover : SITE_URL . '/og-image.jpg';
       <?php endforeach; ?>
     </div>
     <?php else: ?>
-    <div class="g-empty rv"><b>Bu etkinliğin fotoğrafları yakında</b><p>Yakında bu işe ait kareler burada görünecek.</p></div>
+    <div class="g-empty rv"><b><?= t('ev_empty_t') ?></b><p><?= t('ev_empty_p') ?></p></div>
     <?php endif; ?>
 
     <div style="margin-top:3rem;padding-top:2rem;border-top:1px solid var(--line)">
-      <a href="/#iletisim" class="btn btn-gold">Benzer bir etkinlik için teklif alın →</a>
+      <a href="/<?= lang_q() ?>#iletisim" class="btn btn-gold"><?= t('ev_cta') ?></a>
     </div>
   </div>
 </main>

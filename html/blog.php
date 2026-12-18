@@ -12,15 +12,15 @@ try { $posts = db()->query('SELECT * FROM posts WHERE published=1 ORDER BY creat
 catch (Throwable) { $posts = []; }
 ?>
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="<?= cur_lang() ?>">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Blog — <?= e($siteName) ?></title>
-  <meta name="description" content="<?= e($siteName) ?> blog: etkinlik tasarımı, düğün ve nişan dekorundan ilham veren işler, ipuçları ve güncel içerikler.">
+  <title><?= t('nav_blog') ?> — <?= e($siteName) ?></title>
+  <meta name="description" content="<?= e($siteName) ?> — <?= e(t('blog_meta')) ?>">
   <link rel="canonical" href="<?= e(SITE_URL) ?>/blog.php">
-  <meta property="og:title" content="Blog — <?= e($siteName) ?>">
-  <meta property="og:description" content="Etkinlik tasarımı ve dekordan ilham veren yazılar.">
+  <meta property="og:title" content="<?= t('nav_blog') ?> — <?= e($siteName) ?>">
+  <meta property="og:description" content="<?= e(t('blog_meta')) ?>">
   <meta property="og:type" content="website">
   <meta property="og:url" content="<?= e(SITE_URL) ?>/blog.php">
   <meta property="og:image" content="<?= e(SITE_URL) ?>/og-image.jpg?v=<?= ASSET_VER ?>">
@@ -36,9 +36,9 @@ catch (Throwable) { $posts = []; }
 <main class="blog-page">
   <div class="wrap">
     <div class="blog-hero rv in">
-      <span class="kicker" style="justify-content:center">Blog</span>
-      <h1>Güncel <em>yazılar</em></h1>
-      <p>Etkinlik tasarımı, düğün ve nişan dekorundan ilham veren işler ve ipuçları.</p>
+      <span class="kicker" style="justify-content:center"><?= t('nav_blog') ?></span>
+      <h1><?= t('blog_h') ?></h1>
+      <p><?= t('blog_intro') ?></p>
     </div>
     <?php if ($posts): ?>
     <div class="blog-grid">
@@ -49,13 +49,13 @@ catch (Throwable) { $posts = []; }
           <time datetime="<?= e(date('Y-m-d', strtotime($p['created_at']))) ?>"><?= e(date('d.m.Y', strtotime($p['created_at']))) ?></time>
           <h3><?= e($p['title']) ?></h3>
           <p><?= e($p['excerpt'] ?: excerpt_of($p['content'],130)) ?></p>
-          <span class="bc-more">Devamını oku →</span>
+          <span class="bc-more"><?= t('read_more') ?></span>
         </div>
       </a>
       <?php endforeach; ?>
     </div>
     <?php else: ?>
-    <div class="blog-empty"><b>Henüz yazı yok</b><p>Çok yakında burada etkinliklerimizden ve tasarımlarımızdan yazılar paylaşacağız.</p></div>
+    <div class="blog-empty"><b><?= t('blog_empty_t') ?></b><p><?= t('blog_empty_p') ?></p></div>
     <?php endif; ?>
   </div>
 </main>
