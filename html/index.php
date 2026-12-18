@@ -229,7 +229,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
       </a>
       <?php endforeach; ?>
     </div>
-    <?php else: ?>
+    <?php elseif ($gallery): ?>
     <div class="work-body rv">
       <div class="work-cats">
         <?php $ci=0; foreach (CATEGORIES as $slug => $label): $img = $catFirst[$slug] ?? ''; ?>
@@ -253,6 +253,15 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
             <button id="workNext" aria-label="Sonraki">›</button>
           </div>
         </div>
+      </div>
+    </div>
+    <?php else: ?>
+    <div class="work-empty rv">
+      <span class="we-quote">“Her etkinlik kendi hikâyesiyle tasarlanır.”</span>
+      <p>Yeni kurulumlarımızın kareleri çok yakında burada olacak. Dilerseniz hemen ücretsiz keşif için bize ulaşın.</p>
+      <div class="we-actions">
+        <a href="#iletisim" class="btn btn-gold">Teklif Al <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a>
+        <?php if ($ig): ?><a href="https://instagram.com/<?= e($ig) ?>" target="_blank" rel="noopener" class="btn">Instagram</a><?php endif; ?>
       </div>
     </div>
     <?php endif; ?>
@@ -285,7 +294,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
       <?php endforeach; ?>
     </div>
     <?php else: ?>
-    <div class="g-empty rv"><b>Galeri yakında dolacak</b><p>Yönetim panelinden görseller yüklendiğinde işlerimiz burada görünecek.</p></div>
+    <div class="g-empty rv"><b>Kareler çok yakında</b><p>Yeni kurulumlarımızı yakında burada paylaşacağız.</p></div>
     <?php endif; ?>
   </div>
 </section>

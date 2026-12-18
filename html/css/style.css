@@ -219,6 +219,10 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:500;line-height:1;letter-spac
   cursor:pointer;display:grid;place-items:center;transition:.3s var(--ease);font-size:1.1rem}
 .work-nav button:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .work-all{margin-top:2.4rem}
+.work-empty{text-align:center;max-width:680px;margin:0 auto;padding:clamp(1rem,4vw,3rem) 0}
+.work-empty .we-quote{display:block;font-family:var(--display);font-style:italic;font-size:clamp(1.7rem,3.6vw,2.7rem);line-height:1.25;color:var(--ink)}
+.work-empty p{margin:1.4rem auto 2rem;max-width:52ch;color:var(--muted);font-size:1.05rem;line-height:1.75}
+.work-empty .we-actions{display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
 
 /* ── Galeri (grid, aydınlık) ── */
 .gallery{padding:clamp(5rem,11vw,9rem) 0;background:var(--bg)}
