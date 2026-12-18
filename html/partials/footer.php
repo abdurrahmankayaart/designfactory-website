@@ -7,7 +7,7 @@ $fsocs = social_channels();
     <div class="footer-top">
       <div>
         <div class="brand"><img src="/img/logo-light.png?v=<?= ASSET_VER ?>" alt="<?= e($siteName) ?>"></div>
-        <p><?= e($tagline ?: 'Düğün, nişan ve özel günleriniz için anahtar teslim dekor stüdyosu.') ?></p>
+        <p><?= e(cur_lang() === 'en' ? t('footer_tagline') : ($tagline ?: t('footer_tagline'))) ?></p>
         <?php if ($fsocs): ?>
         <div class="socials footer-socials">
           <?php foreach ($fsocs as $s): ?>
@@ -17,15 +17,15 @@ $fsocs = social_channels();
         <?php endif; ?>
       </div>
       <div>
-        <h4>Menü</h4>
+        <h4><?= t('foot_menu') ?></h4>
         <div class="footer-links">
-          <a href="/#hakkimizda">Hakkımızda</a><a href="/#hizmetler">Hizmetler</a>
-          <a href="/#surec">Süreç</a><a href="/#isler">İşler</a>
-          <a href="/blog.php">Blog</a><a href="/#iletisim">İletişim</a>
+          <a href="/#hakkimizda"><?= t('nav_about') ?></a><a href="/#hizmetler"><?= t('nav_services') ?></a>
+          <a href="/#surec"><?= t('foot_process') ?></a><a href="/#isler"><?= t('nav_works') ?></a>
+          <a href="/blog.php"><?= t('nav_blog') ?></a><a href="/#iletisim"><?= t('nav_contact') ?></a>
         </div>
       </div>
       <div>
-        <h4>İletişim</h4>
+        <h4><?= t('nav_contact') ?></h4>
         <div class="footer-links">
           <?php if ($phone): ?><a href="tel:<?= e(phone_raw($phone)) ?>"><?= e($phone) ?></a><?php endif; ?>
           <?php if (get_setting('email','')): ?><a href="mailto:<?= e(get_setting('email')) ?>"><?= e(get_setting('email')) ?></a><?php endif; ?>
@@ -35,12 +35,12 @@ $fsocs = social_channels();
       </div>
     </div>
     <div class="footer-bot">
-      <span>© <?= date('Y') ?> <?= e($siteName) ?> · <a href="/gizlilik.php">Gizlilik &amp; KVKK</a></span>
-      <a href="/admin/login.php">Yönetim ↗</a>
+      <span>© <?= date('Y') ?> <?= e($siteName) ?> · <a href="/gizlilik.php"><?= t('kvkk') ?></a></span>
+      <a href="/admin/login.php"><?= t('foot_admin') ?> ↗</a>
     </div>
   </div>
 </footer>
 
 <?php $waFloat = preg_replace('/\D+/', '', get_setting('whatsapp', '')); if ($waFloat): ?>
-<a class="wa-float" href="https://wa.me/<?= e($waFloat) ?>?text=<?= rawurlencode('Merhaba, etkinlik dekoru için bilgi almak istiyorum.') ?>" target="_blank" rel="noopener" aria-label="WhatsApp'tan yazın"><?= social_svg('whatsapp') ?></a>
+<a class="wa-float" href="https://wa.me/<?= e($waFloat) ?>?text=<?= rawurlencode(t('wa_text')) ?>" target="_blank" rel="noopener" aria-label="WhatsApp"><?= social_svg('whatsapp') ?></a>
 <?php endif; ?>

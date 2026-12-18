@@ -10,7 +10,7 @@ define('DB_PASS', getenv('DB_PASS') ?: 'guclu-sifre-degistir');
 define('ADMIN_PASSWORD', getenv('ADMIN_PASSWORD') ?: 'admin123');
 define('SITE_URL', rtrim(getenv('SITE_URL') ?: 'http://localhost:3000', '/'));
 define('UPLOAD_DIR', __DIR__ . '/uploads');
-define('ASSET_VER', '25');  // tüm sayfalarda tek cache-busting sürümü
+define('ASSET_VER', '26');  // tüm sayfalarda tek cache-busting sürümü
 
 // ── Galeri / hizmet kategorileri (slug => Görünen ad) ──────────
 const CATEGORIES = [
@@ -436,3 +436,7 @@ function send_mail(string $subject, string $htmlBody, ?string $replyTo = null): 
     if ($replyTo) $headers .= "Reply-To: $replyTo\r\n";
     return @mail($to, $subject, $htmlBody, $headers);
 }
+
+// ── Çok dil (i18n) ─────────────────────────────────────────────
+require_once __DIR__ . '/i18n.php';
+cur_lang();  // ?lang çerezini, çıktı başlamadan ayarla

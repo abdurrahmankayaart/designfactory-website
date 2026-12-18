@@ -66,6 +66,13 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:500;line-height:1;letter-spac
 .nav-links a:not(.navcta):hover::after{width:100%}
 .nav-links a.navcta{border:1px solid var(--ink);padding:.55rem 1.2rem;border-radius:999px}
 .nav-links a.navcta:hover{background:var(--ink);color:var(--bg)}
+.nav-lang{display:flex;align-items:center;gap:.45rem;margin-left:.3rem}
+.nav-lang a{font-size:.72rem;letter-spacing:.1em;opacity:.5}
+.nav-lang a.on{opacity:1;color:var(--gold);font-weight:600}
+.nav-lang a::after{display:none !important}
+.nav-lang-sep{opacity:.3;font-size:.7rem}
+.hero-dark .nav:not(.solid) .nav-lang a{color:#fff}
+.hero-dark .nav:not(.solid) .nav-lang a.on{color:#fff;opacity:1}
 .nav-toggle{display:none;flex-direction:column;gap:6px;background:none;border:0;cursor:pointer;padding:.3rem}
 .nav-toggle span{width:26px;height:2px;background:var(--ink);transition:.3s}
 

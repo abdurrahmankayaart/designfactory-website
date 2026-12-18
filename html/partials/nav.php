@@ -9,20 +9,25 @@ $navHome = ($navHome ?? '');  // '' = aynı sayfa (anchor), '/' = ana sayfaya gi
       <button class="nav-toggle" id="navToggle" aria-label="Menü"><span></span><span></span><span></span></button>
       <div class="nav-links" id="navLinks">
         <div class="nav-dd" id="navDd">
-          <button type="button" class="nav-dd-t" id="navDdT" aria-haspopup="true" aria-expanded="false">Hizmetler
+          <button type="button" class="nav-dd-t" id="navDdT" aria-haspopup="true" aria-expanded="false"><?= t('nav_services') ?>
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           <div class="nav-dd-menu" id="navDdMenu">
-            <a href="<?= $navHome ?>#galeri">Düğün</a>
-            <a href="<?= $navHome ?>#galeri">Nişan</a>
-            <a href="<?= $navHome ?>#galeri">Kına</a>
+            <a href="<?= $navHome ?>#galeri"><?= t('dd_wedding') ?></a>
+            <a href="<?= $navHome ?>#galeri"><?= t('dd_engagement') ?></a>
+            <a href="<?= $navHome ?>#galeri"><?= t('dd_henna') ?></a>
           </div>
         </div>
-        <a href="<?= $navHome ?>#hakkimizda">Hakkımızda</a>
-        <a href="<?= $navHome ?>#isler">İşler</a>
-        <a href="/blog.php">Blog</a>
-        <a href="<?= $navHome ?>#iletisim">İletişim</a>
-        <a href="<?= $navHome ?>#iletisim" class="navcta">Teklif Al</a>
+        <a href="<?= $navHome ?>#hakkimizda"><?= t('nav_about') ?></a>
+        <a href="<?= $navHome ?>#isler"><?= t('nav_works') ?></a>
+        <a href="/blog.php"><?= t('nav_blog') ?></a>
+        <a href="<?= $navHome ?>#iletisim"><?= t('nav_contact') ?></a>
+        <a href="<?= $navHome ?>#iletisim" class="navcta"><?= t('nav_quote') ?></a>
+        <div class="nav-lang">
+          <a href="<?= e(lang_url('tr')) ?>"<?= cur_lang()==='tr' ? ' class="on"' : '' ?>>TR</a>
+          <span class="nav-lang-sep">/</span>
+          <a href="<?= e(lang_url('en')) ?>"<?= cur_lang()==='en' ? ' class="on"' : '' ?>>EN</a>
+        </div>
       </div>
     </div>
   </div>
