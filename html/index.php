@@ -374,7 +374,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
   $igShots  = ig_media(8);   // canlı IG gönderileri (Graph API token'ı varsa); yoksa resmi embed'ler gösterilir
   $igVenues = ['Elite World Hotel', 'Sheraton Esenyurt', 'Livia', 'Lionel Hotel', 'Henna Night'];
   // Tokensız: Instagram resmi gönderi embed kodları (yeni gönderi çıkınca buradan güncelle)
-  $igPosts  = ['DbZMVqCsLG4', 'De2rAC1DTjU', 'Deyl5-VjUlG', 'DexX_1djQx9', 'DeWvGcnjK-O', 'DdreHq5DEAY'];
+  $igPosts  = ['De2rAC1DTjU', 'DbZMVqCsLG4', 'Deyl5-VjUlG', 'DexX_1djQx9', 'DeWvGcnjK-O', 'DdreHq5DEAY', 'Ddrdr5mjHYx', 'DdrdCeHDE-8', 'DcuA-3XDYTY'];
 ?>
 <!-- ── Instagram ── -->
 <section class="ig-section" id="instagram">
