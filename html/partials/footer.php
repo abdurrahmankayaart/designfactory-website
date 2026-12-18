@@ -19,9 +19,9 @@ $fsocs = social_channels();
       <div>
         <h4>Menü</h4>
         <div class="footer-links">
-          <a href="/#hizmetler">Hizmetler</a><a href="/#surec">Süreç</a>
-          <a href="/#isler">İşler</a><a href="/blog.php">Blog</a>
-          <a href="/#iletisim">İletişim</a>
+          <a href="/#hakkimizda">Hakkımızda</a><a href="/#hizmetler">Hizmetler</a>
+          <a href="/#surec">Süreç</a><a href="/#isler">İşler</a>
+          <a href="/blog.php">Blog</a><a href="/#iletisim">İletişim</a>
         </div>
       </div>
       <div>
@@ -40,3 +40,7 @@ $fsocs = social_channels();
     </div>
   </div>
 </footer>
+
+<?php $waFloat = preg_replace('/\D+/', '', get_setting('whatsapp', '')); if ($waFloat): ?>
+<a class="wa-float" href="https://wa.me/<?= e($waFloat) ?>?text=<?= rawurlencode('Merhaba, etkinlik dekoru için bilgi almak istiyorum.') ?>" target="_blank" rel="noopener" aria-label="WhatsApp'tan yazın"><?= social_svg('whatsapp') ?></a>
+<?php endif; ?>

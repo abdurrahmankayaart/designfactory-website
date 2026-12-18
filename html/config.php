@@ -10,7 +10,7 @@ define('DB_PASS', getenv('DB_PASS') ?: 'guclu-sifre-degistir');
 define('ADMIN_PASSWORD', getenv('ADMIN_PASSWORD') ?: 'admin123');
 define('SITE_URL', rtrim(getenv('SITE_URL') ?: 'http://localhost:3000', '/'));
 define('UPLOAD_DIR', __DIR__ . '/uploads');
-define('ASSET_VER', '23');  // tüm sayfalarda tek cache-busting sürümü
+define('ASSET_VER', '24');  // tüm sayfalarda tek cache-busting sürümü
 
 // ── Galeri / hizmet kategorileri (slug => Görünen ad) ──────────
 const CATEGORIES = [

@@ -18,6 +18,7 @@ $navHome = ($navHome ?? '');  // '' = aynı sayfa (anchor), '/' = ana sayfaya gi
             <a href="<?= $navHome ?>#galeri">Kına</a>
           </div>
         </div>
+        <a href="<?= $navHome ?>#hakkimizda">Hakkımızda</a>
         <a href="<?= $navHome ?>#isler">İşler</a>
         <a href="/blog.php">Blog</a>
         <a href="<?= $navHome ?>#iletisim">İletişim</a>

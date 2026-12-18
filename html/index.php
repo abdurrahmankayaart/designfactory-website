@@ -153,6 +153,23 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
   <a href="#hizmetler" class="scroll-cue" aria-label="Aşağı"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
 </header>
 
+<!-- ── Hakkımızda ── -->
+<section class="about" id="hakkimizda">
+  <div class="wrap about-grid">
+    <div class="about-txt rv">
+      <span class="kicker">Hakkımızda</span>
+      <h2>Mekânı değil, <em>atmosferi</em> kuruyoruz</h2>
+      <p><?= e($siteName) ?>; düğün, nişan ve kına gecelerinizde konsept tasarımından kuruluma uzanan uçtan uca bir dekor stüdyosudur. Her etkinliği, çiftin tarzına ve mekânın ruhuna göre sıfırdan tasarlıyoruz.</p>
+      <p>Arka plan ve sahneden zemin kaplamasına, masa dekorundan aydınlatmaya kadar her yüzeyi tek elden hazırlıyor; kurulum ve sökümü biz üstleniyoruz. Size yalnızca anın tadını çıkarmak kalıyor.</p>
+    </div>
+    <ul class="about-feats rv rv-d1">
+      <li><span class="af-n">01</span><div class="af-t"><b>Tek elden çözüm</b><p>Konsept, tasarım, kurulum ve söküm — hepsi tek ekipte.</p></div></li>
+      <li><span class="af-n">02</span><div class="af-t"><b>Mekâna özel tasarım</b><p>Salon, otel, kır bahçesi ya da açık alan; her mekâna uyarlanır.</p></div></li>
+      <li><span class="af-n">03</span><div class="af-t"><b>Zamanında, kusursuz kurulum</b><p>Etkinlik öncesi eksiksiz kurulum, sonrası sorunsuz söküm.</p></div></li>
+    </ul>
+  </div>
+</section>
+
 <!-- ── Hizmetler ── -->
 <section class="services" id="hizmetler">
   <div class="wrap">
