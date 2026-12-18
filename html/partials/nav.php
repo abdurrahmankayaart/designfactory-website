@@ -22,13 +22,12 @@ $homeBase = $navHome === '/' ? '/' . $lq : '';   // alt sayfadan ana sayfaya gid
             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9l6 6 6-6"/></svg>
           </button>
           <div class="nav-dd-menu" id="navDdMenu">
-            <a href="<?= $homeBase ?>#galeri"><?= t('dd_wedding') ?></a>
-            <a href="<?= $homeBase ?>#galeri"><?= t('dd_engagement') ?></a>
-            <a href="<?= $homeBase ?>#galeri"><?= t('dd_henna') ?></a>
+            <a href="<?= $homeBase ?>#hizmetler"><?= t('dd_wedding') ?></a>
+            <a href="<?= $homeBase ?>#hizmetler"><?= t('dd_engagement') ?></a>
+            <a href="<?= $homeBase ?>#hizmetler"><?= t('dd_henna') ?></a>
           </div>
         </div>
         <a href="<?= $homeBase ?>#hakkimizda"><?= t('nav_about') ?></a>
-        <a href="<?= $homeBase ?>#galeri"><?= t('nav_gallery') ?></a>
         <a href="/blog.php<?= $lq ?>"><?= t('nav_blog') ?></a>
         <a href="<?= $homeBase ?>#iletisim"><?= t('nav_contact') ?></a>
         <a href="<?= $homeBase ?>#iletisim" class="navcta"><?= t('nav_quote') ?></a>
