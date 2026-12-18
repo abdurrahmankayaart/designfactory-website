@@ -348,9 +348,16 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
 </section>
 <?php endif; ?>
 
-<?php if ($ig): ?>
+<?php if ($ig):
+  $igLive  = ig_media(8);                         // canlı gönderiler (token varsa)
+  $igShots = $igLive ?: array_map(fn($g) => [     // yoksa galeriden
+      'image'     => $g['image'],
+      'permalink' => 'https://instagram.com/' . $ig,
+      'caption'   => $g['caption'] ?? '',
+  ], array_slice($gallery, 0, 8));
+?>
 <!-- ── Instagram ── -->
-<section class="ig-section" id="instagram">
+<section class="ig-section<?= $igShots ? '' : ' ig-empty' ?>" id="instagram">
   <div class="wrap">
     <div class="ig-head rv">
       <span class="kicker">Instagram</span>
@@ -358,15 +365,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
       <p>En yeni kurulumlarımızı, sahne arkasını ve mutlu anları Instagram'da paylaşıyoruz.</p>
       <a href="https://instagram.com/<?= e($ig) ?>" target="_blank" rel="noopener" class="btn btn-gold ig-follow"><?= social_svg('instagram') ?> Takip Et</a>
     </div>
-    <?php
-      $igLive  = ig_media(8);                       // canlı gönderiler (token varsa)
-      $igShots = $igLive ?: array_map(fn($g) => [   // yoksa galeriden
-          'image'     => $g['image'],
-          'permalink' => 'https://instagram.com/' . $ig,
-          'caption'   => $g['caption'] ?? '',
-      ], array_slice($gallery, 0, 8));
-      if ($igShots):
-    ?>
+    <?php if ($igShots): ?>
     <div class="ig-grid rv">
       <?php foreach ($igShots as $g): ?>
       <a href="<?= e($g['permalink'] ?? ('https://instagram.com/' . $ig)) ?>" target="_blank" rel="noopener" class="ig-cell" aria-label="Instagram'da görüntüle">

@@ -512,6 +512,8 @@ table.admin-table{width:100%;border-collapse:collapse}
 
 /* ── Instagram bölümü ── */
 .ig-section{padding:clamp(4rem,8vw,7rem) 0;background:var(--bg-3)}
+.ig-section.ig-empty{padding-block:clamp(2.6rem,6vw,4rem)}
+.ig-section.ig-empty .ig-head{margin-bottom:0}
 .ig-head{text-align:center;max-width:620px;margin:0 auto clamp(2rem,4vw,3rem)}
 .ig-head p{margin:1rem auto 1.6rem;color:var(--muted);max-width:46ch}
 .ig-follow{display:inline-flex;align-items:center;gap:.55rem}
