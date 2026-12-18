@@ -147,7 +147,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
     <p class="hero-sub"><?= e(tset('hero_subtitle','Turn-key event décor for weddings, engagements and special celebrations.')) ?></p>
     <div class="hero-actions">
       <a href="#iletisim" class="btn btn-fill"><?= t('hero_cta') ?> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a>
-      <a href="#isler" class="btn btn-light"><?= t('hero_works') ?></a>
+      <a href="#galeri" class="btn btn-light"><?= t('hero_works') ?></a>
     </div>
   </div>
   <a href="#hizmetler" class="scroll-cue" aria-label="<?= e(t('scroll_down')) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
@@ -227,75 +227,12 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
   </div>
 </section>
 
-<!-- ── İŞLER (koyu sinematik showcase) ── -->
-<section class="work" id="isler">
-  <div class="wrap">
-    <div class="work-head rv">
-      <span class="kicker"><span class="num">(03)</span> <?= t('works_kicker') ?></span>
-      <h2><?= t('works_h2') ?></h2>
-    </div>
-    <?php if ($events): ?>
-    <div class="ev-grid rv">
-      <?php foreach ($events as $ev):
-        $meta = trim(($ev['venue'] ?: '') . ($ev['venue'] && $ev['event_year'] ? ' · ' : '') . ($ev['event_year'] ?: '')); ?>
-      <a class="ev-card" href="<?= e(event_url($ev['slug'])) ?>">
-        <div class="ev-cover">
-          <?php if ($ev['cover']): ?><img src="<?= e($ev['cover']) ?>" alt="<?= e($ev['title']) ?>" loading="lazy"><?php endif; ?>
-          <span class="ev-frame"></span>
-        </div>
-        <div class="ev-info">
-          <h3><?= e($ev['title']) ?></h3>
-          <?php if ($meta): ?><span class="ev-sub"><?= e($meta) ?></span><?php endif; ?>
-          <span class="ev-go"><?= (int)$ev['photo_count'] ? ((int)$ev['photo_count'].' '.t('works_photos')) : t('works_detail') ?> <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </div>
-      </a>
-      <?php endforeach; ?>
-    </div>
-    <?php elseif ($gallery): ?>
-    <div class="work-body rv">
-      <div class="work-cats">
-        <?php $ci=0; foreach (CATEGORIES as $slug => $label): $img = $catFirst[$slug] ?? ''; ?>
-          <button class="work-cat<?= $ci===0?' active':'' ?>" data-img="<?= e($img) ?>" data-cat="<?= e($slug) ?>">
-            <span class="idx"><?= str_pad($ci+1,2,'0',STR_PAD_LEFT) ?></span><?= e(tcat($slug)) ?>
-          </button>
-        <?php $ci++; endforeach; ?>
-      </div>
-      <div>
-        <div class="work-stage" id="workStage">
-          <?php $first = reset($catFirst); ?>
-          <img class="ws-img<?= $first?' show':'' ?>" id="wsImg" src="<?= e($first ?: '') ?>" alt="" <?= $first?'':'style="display:none"' ?>>
-          <div class="ws-ph" id="wsPh" <?= $first?'style="display:none"':'' ?>><?= t('gal_empty_t') ?></div>
-          <span class="ws-frame"></span>
-          <a href="#galeri" class="ws-go" aria-label="Galeriye git"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-        </div>
-        <div class="work-foot">
-          <span class="wf-label" id="wfLabel"><?= e($first ? tcat(array_key_first($catFirst)) : t('works_prep')) ?></span>
-          <div class="work-nav">
-            <button id="workPrev" aria-label="Önceki">‹</button>
-            <button id="workNext" aria-label="Sonraki">›</button>
-          </div>
-        </div>
-      </div>
-    </div>
-    <?php else: ?>
-    <div class="work-empty rv">
-      <span class="we-quote"><?= t('works_quote') ?></span>
-      <p><?= t('works_empty_p') ?></p>
-      <div class="we-actions">
-        <a href="#iletisim" class="btn btn-gold"><?= t('works_cta') ?> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a>
-        <?php if ($ig): ?><a href="https://instagram.com/<?= e($ig) ?>" target="_blank" rel="noopener" class="btn">Instagram</a><?php endif; ?>
-      </div>
-    </div>
-    <?php endif; ?>
-  </div>
-</section>
-
 <!-- ── Galeri grid ── -->
 <section class="gallery" id="galeri">
   <div class="wrap">
     <div class="sec-head rv">
       <div>
-        <span class="kicker"><span class="num">(04)</span> <?= t('gal_kicker') ?></span>
+        <span class="kicker"><span class="num">(03)</span> <?= t('gal_kicker') ?></span>
         <h2 style="margin-top:1.2rem"><?= t('gal_h2') ?></h2>
       </div>
       <p><?= t('gal_intro') ?></p>
@@ -326,7 +263,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
   <div class="wrap">
     <div class="sec-head rv">
       <div>
-        <span class="kicker"><span class="num">(05)</span> <?= t('faq_kicker') ?></span>
+        <span class="kicker"><span class="num">(04)</span> <?= t('faq_kicker') ?></span>
         <h2 style="margin-top:1.2rem"><?= t('faq_h2') ?></h2>
       </div>
       <p><?= t('faq_intro') ?></p>
@@ -430,7 +367,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
   <div class="wrap">
     <div class="sec-head rv">
       <div>
-        <span class="kicker"><span class="num">(06)</span> <?= t('con_kicker') ?></span>
+        <span class="kicker"><span class="num">(05)</span> <?= t('con_kicker') ?></span>
         <h2 style="margin-top:1.2rem"><?= t('con_h2') ?></h2>
       </div>
       <p><?= t('con_intro') ?></p>

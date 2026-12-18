@@ -93,7 +93,7 @@ const I18N = [
   'tr' => [
     'meta_title_suffix' => 'Etkinlik Tasarım Stüdyosu',
     // Nav
-    'nav_services' => 'Hizmetler', 'nav_about' => 'Hakkımızda', 'nav_works' => 'İşler',
+    'nav_services' => 'Hizmetler', 'nav_about' => 'Hakkımızda', 'nav_works' => 'İşler', 'nav_gallery' => 'Galeri',
     'nav_blog' => 'Blog', 'nav_contact' => 'İletişim', 'nav_quote' => 'Teklif Al',
     'dd_wedding' => 'Düğün', 'dd_engagement' => 'Nişan', 'dd_henna' => 'Kına',
     // Hero
@@ -207,7 +207,7 @@ const I18N = [
   ],
   'en' => [
     'meta_title_suffix' => 'Event Design Studio',
-    'nav_services' => 'Services', 'nav_about' => 'About', 'nav_works' => 'Works',
+    'nav_services' => 'Services', 'nav_about' => 'About', 'nav_works' => 'Works', 'nav_gallery' => 'Gallery',
     'nav_blog' => 'Blog', 'nav_contact' => 'Contact', 'nav_quote' => 'Get a Quote',
     'dd_wedding' => 'Wedding', 'dd_engagement' => 'Engagement', 'dd_henna' => 'Henna Night',
     'tagline_default' => 'Event Design & Planning',

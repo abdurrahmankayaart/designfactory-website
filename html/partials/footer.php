@@ -21,7 +21,7 @@ $lq = lang_q();   // EN ise ?lang=en (sayfa-değiştiren linklerde dili taşı)
         <h4><?= t('foot_menu') ?></h4>
         <div class="footer-links">
           <a href="/<?= $lq ?>#hakkimizda"><?= t('nav_about') ?></a><a href="/<?= $lq ?>#hizmetler"><?= t('nav_services') ?></a>
-          <a href="/<?= $lq ?>#surec"><?= t('foot_process') ?></a><a href="/<?= $lq ?>#isler"><?= t('nav_works') ?></a>
+          <a href="/<?= $lq ?>#surec"><?= t('foot_process') ?></a><a href="/<?= $lq ?>#galeri"><?= t('nav_gallery') ?></a>
           <a href="/blog.php<?= $lq ?>"><?= t('nav_blog') ?></a><a href="/<?= $lq ?>#iletisim"><?= t('nav_contact') ?></a>
         </div>
       </div>
