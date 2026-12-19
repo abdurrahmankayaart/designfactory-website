@@ -548,7 +548,7 @@ table.admin-table{width:100%;border-collapse:collapse}
 .ig-embeds{column-count:3;column-gap:1rem;max-width:1080px;margin:0 auto}
 .ig-embeds .instagram-media{min-width:0!important;width:100%!important;margin:0 0 1rem!important;break-inside:avoid;display:inline-block;vertical-align:top}
 @media(max-width:900px){.ig-embeds{column-count:2}}
-@media(max-width:560px){.ig-embeds{column-count:1;max-width:360px}}
+@media(max-width:560px){.ig-embeds{column-count:1;max-width:360px}.ig-embeds .instagram-media:nth-child(n+7){display:none!important}}
 .ig-head p{margin:1rem auto 1.6rem;color:var(--muted);max-width:46ch}
 .ig-follow{display:inline-flex;align-items:center;gap:.55rem}
 .ig-follow svg{width:20px;height:20px}
