@@ -147,7 +147,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
     <p class="hero-sub"><?= e(tset('hero_subtitle','Turn-key event décor for weddings, engagements and special celebrations.')) ?></p>
     <div class="hero-actions">
       <a href="#iletisim" class="btn btn-fill"><?= t('hero_cta') ?> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></a>
-      <a href="#instagram" class="btn btn-light"><?= t('hero_works') ?></a>
+      <a href="#galeri" class="btn btn-light"><?= t('hero_works') ?></a>
     </div>
   </div>
   <a href="#hizmetler" class="scroll-cue" aria-label="<?= e(t('scroll_down')) ?>"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 5v14M6 13l6 6 6-6"/></svg></a>
@@ -198,12 +198,43 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
   </div>
 </section>
 
+<!-- ── Galeri grid ── -->
+<section class="gallery" id="galeri">
+  <div class="wrap">
+    <div class="sec-head rv">
+      <div>
+        <span class="kicker"><span class="num">(02)</span> <?= t('gal_kicker') ?></span>
+        <h2 style="margin-top:1.2rem"><?= t('gal_h2') ?></h2>
+      </div>
+      <p><?= t('gal_intro') ?></p>
+    </div>
+    <?php if ($gallery): ?>
+    <div class="g-filter rv">
+      <button class="active" data-cat="all"><?= t('gal_all') ?></button>
+      <?php foreach (CATEGORIES as $slug => $label): if (!isset($usedCats[$slug])) continue; ?>
+        <button data-cat="<?= e($slug) ?>"><?= e(tcat($slug)) ?></button>
+      <?php endforeach; ?>
+    </div>
+    <div class="g-grid" id="galleryGrid">
+      <?php foreach ($gallery as $g): ?>
+      <figure class="g-item rv" data-cat="<?= e($g['category']) ?>" data-full="<?= e($g['image']) ?>">
+        <img src="<?= e($g['image']) ?>" alt="<?= e($g['caption'] ?: tcat($g['category'])) ?>" loading="lazy">
+        <figcaption class="g-meta"><b><?= e($g['caption'] ?: tcat($g['category'])) ?></b><span><?= e(tcat($g['category'])) ?></span></figcaption>
+      </figure>
+      <?php endforeach; ?>
+    </div>
+    <?php else: ?>
+    <div class="g-empty rv"><b><?= t('gal_empty_t') ?></b><p><?= t('gal_empty_p') ?></p></div>
+    <?php endif; ?>
+  </div>
+</section>
+
 <!-- ── Süreç ── -->
 <section class="process" id="surec">
   <div class="wrap">
     <div class="sec-head rv">
       <div>
-        <span class="kicker"><span class="num">(02)</span> <?= t('proc_kicker') ?></span>
+        <span class="kicker"><span class="num">(03)</span> <?= t('proc_kicker') ?></span>
         <h2 style="margin-top:1.2rem"><?= t('proc_h2') ?></h2>
       </div>
       <p><?= t('proc_intro') ?></p>
@@ -232,7 +263,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
   <div class="wrap">
     <div class="sec-head rv">
       <div>
-        <span class="kicker"><span class="num">(03)</span> <?= t('faq_kicker') ?></span>
+        <span class="kicker"><span class="num">(04)</span> <?= t('faq_kicker') ?></span>
         <h2 style="margin-top:1.2rem"><?= t('faq_h2') ?></h2>
       </div>
       <p><?= t('faq_intro') ?></p>
@@ -323,7 +354,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
   <div class="wrap">
     <div class="sec-head rv">
       <div>
-        <span class="kicker"><span class="num">(04)</span> <?= t('con_kicker') ?></span>
+        <span class="kicker"><span class="num">(05)</span> <?= t('con_kicker') ?></span>
         <h2 style="margin-top:1.2rem"><?= t('con_h2') ?></h2>
       </div>
       <p><?= t('con_intro') ?></p>

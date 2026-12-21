@@ -28,6 +28,7 @@ $homeBase = $navHome === '/' ? '/' . $lq : '';   // alt sayfadan ana sayfaya gid
           </div>
         </div>
         <a href="<?= $homeBase ?>#hakkimizda"><?= t('nav_about') ?></a>
+        <a href="<?= $homeBase ?>#galeri"><?= t('nav_gallery') ?></a>
         <a href="/blog.php<?= $lq ?>"><?= t('nav_blog') ?></a>
         <a href="<?= $homeBase ?>#iletisim"><?= t('nav_contact') ?></a>
         <a href="<?= $homeBase ?>#iletisim" class="navcta"><?= t('nav_quote') ?></a>
