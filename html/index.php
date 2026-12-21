@@ -155,7 +155,11 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
 
 <!-- ── Hakkımızda ── -->
 <section class="about" id="hakkimizda">
-  <div class="wrap about-grid">
+  <?php $aboutImg = get_setting('about_image', ''); ?>
+  <div class="wrap about-grid<?= $aboutImg ? ' has-img' : '' ?>">
+    <?php if ($aboutImg): ?>
+    <div class="about-img rv"><img src="<?= e($aboutImg) ?>" alt="<?= e($siteName) ?>" loading="lazy"></div>
+    <?php endif; ?>
     <div class="about-txt rv">
       <span class="kicker"><?= t('about_kicker') ?></span>
       <h2><?= t('about_h2') ?></h2>
