@@ -52,7 +52,7 @@ function tsvc(string $tr): string {
 
 // Kategori etiketi — dile göre
 function tcat(string $slug): string {
-    if (cur_lang() === 'en') return CAT_EN[$slug] ?? cat_label($slug);
+    if (cur_lang() === 'en') return cat_label_en($slug);
     return cat_label($slug);
 }
 

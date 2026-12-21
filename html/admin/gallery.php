@@ -6,7 +6,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
 
     if ($action === 'add') {
-        $cat = array_key_exists($_POST['category'] ?? '', CATEGORIES) ? $_POST['category'] : 'genel';
+        $cat = array_key_exists($_POST['category'] ?? '', all_cats()) ? $_POST['category'] : 'genel';
         $added = 0;
         if (!empty($_FILES['images']['name'][0])) {
             foreach ($_FILES['images']['tmp_name'] as $i => $tmp) {
@@ -27,7 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if ($action === 'update') {
-        $cat = array_key_exists($_POST['category'] ?? '', CATEGORIES) ? $_POST['category'] : 'genel';
+        $cat = array_key_exists($_POST['category'] ?? '', all_cats()) ? $_POST['category'] : 'genel';
         db()->prepare('UPDATE gallery SET category=?, caption=?, featured=?, sort_order=? WHERE id=?')
             ->execute([$cat, mb_substr(trim($_POST['caption'] ?? ''),0,255), isset($_POST['featured'])?1:0, (int)($_POST['sort_order']??0), (int)$_POST['id']]);
         flash('Görsel güncellendi.');
@@ -43,7 +43,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     redirect('/admin/gallery.php' . (isset($_POST['f']) ? '?f='.urlencode($_POST['f']) : ''));
 }
 
-$filter = array_key_exists($_GET['f'] ?? '', CATEGORIES) ? $_GET['f'] : '';
+$filter = array_key_exists($_GET['f'] ?? '', all_cats()) ? $_GET['f'] : '';
 $sql = 'SELECT * FROM gallery' . ($filter ? ' WHERE category=' . db()->quote($filter) : '') . ' ORDER BY featured DESC, sort_order, id DESC';
 $items = db()->query($sql)->fetchAll();
 $total = (int) db()->query('SELECT COUNT(*) FROM gallery')->fetchColumn();
@@ -60,7 +60,7 @@ admin_header('Galeri');
       <div class="form-group">
         <label>Kategori</label>
         <select name="category" class="form-control">
-          <?php foreach (CATEGORIES as $slug=>$label): ?>
+          <?php foreach (all_cats() as $slug=>$label): ?>
             <option value="<?= e($slug) ?>"><?= e($label) ?></option>
           <?php endforeach; ?>
         </select>
@@ -79,7 +79,7 @@ admin_header('Galeri');
     <h2 style="margin:0"><?= $filter ? cat_label($filter) : 'Tüm Görseller' ?> (<?= count($items) ?>)</h2>
     <div style="display:flex;gap:.4rem;flex-wrap:wrap">
       <a href="/admin/gallery.php" class="chip <?= $filter===''?'active':'' ?>" style="text-decoration:none">Tümü (<?= $total ?>)</a>
-      <?php foreach (CATEGORIES as $slug=>$label): ?>
+      <?php foreach (all_cats() as $slug=>$label): ?>
         <a href="?f=<?= e($slug) ?>" class="chip <?= $filter===$slug?'active':'' ?>" style="text-decoration:none"><?= e($label) ?></a>
       <?php endforeach; ?>
     </div>
@@ -97,7 +97,7 @@ admin_header('Galeri');
             <input type="hidden" name="id" value="<?= $g['id'] ?>">
             <input type="hidden" name="f" value="<?= e($filter) ?>">
             <select name="category" class="form-control" style="padding:.45rem;font-size:.82rem">
-              <?php foreach (CATEGORIES as $slug=>$label): ?>
+              <?php foreach (all_cats() as $slug=>$label): ?>
                 <option value="<?= e($slug) ?>" <?= $g['category']===$slug?'selected':'' ?>><?= e($label) ?></option>
               <?php endforeach; ?>
             </select>

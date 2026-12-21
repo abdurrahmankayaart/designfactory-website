@@ -10,7 +10,7 @@ define('DB_PASS', getenv('DB_PASS') ?: 'guclu-sifre-degistir');
 define('ADMIN_PASSWORD', getenv('ADMIN_PASSWORD') ?: 'admin123');
 define('SITE_URL', rtrim(getenv('SITE_URL') ?: 'http://localhost:3000', '/'));
 define('UPLOAD_DIR', __DIR__ . '/uploads');
-define('ASSET_VER', '37');  // tüm sayfalarda tek cache-busting sürümü
+define('ASSET_VER', '38');  // tüm sayfalarda tek cache-busting sürümü
 
 // ── Galeri / hizmet kategorileri (slug => Görünen ad) ──────────
 const CATEGORIES = [
@@ -24,8 +24,34 @@ const CATEGORIES = [
     'genel'     => 'Genel',
 ];
 
+// Kategoriler artık DB'de (panelden yönetilir). CATEGORIES sabiti ilk tohum + yedek.
+function all_cats(): array {
+    static $c = null;
+    if ($c !== null) return $c;
+    try {
+        $rows = db()->query('SELECT slug,label FROM categories ORDER BY sort_order,id')->fetchAll();
+        if ($rows) return $c = array_column($rows, 'label', 'slug');
+    } catch (Throwable) {}
+    return $c = CATEGORIES;   // tablo yoksa sabitten
+}
+function cat_rows(): array {
+    try { return db()->query('SELECT * FROM categories ORDER BY sort_order,id')->fetchAll(); }
+    catch (Throwable) { return []; }
+}
+function cats_en_map(): array {
+    static $m = null;
+    if ($m !== null) return $m;
+    $m = [];
+    foreach (cat_rows() as $r) { if (!empty($r['label_en'])) $m[$r['slug']] = $r['label_en']; }
+    return $m;
+}
 function cat_label(string $slug): string {
-    return CATEGORIES[$slug] ?? 'Genel';
+    return all_cats()[$slug] ?? 'Genel';
+}
+function cat_label_en(string $slug): string {
+    $m = cats_en_map();
+    if (!empty($m[$slug])) return $m[$slug];
+    return (defined('CAT_EN') && isset(CAT_EN[$slug])) ? CAT_EN[$slug] : cat_label($slug);
 }
 
 // ── Oturum çerezi güvenlik bayrakları (session_start'tan ÖNCE) ──
@@ -111,6 +137,28 @@ function ensure_schema(): void {
             INDEX idx_ei_event (event_id)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     } catch (Throwable $e) { error_log('events migrasyon: ' . $e->getMessage()); }
+
+    // Eklemeli migrasyon — kategoriler (panelden yönetilebilir galeri kategorileri)
+    try {
+        db()->exec("CREATE TABLE IF NOT EXISTS categories (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            slug VARCHAR(80) NOT NULL UNIQUE,
+            label VARCHAR(120) NOT NULL,
+            label_en VARCHAR(120) DEFAULT '',
+            sort_order INT DEFAULT 0,
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+            INDEX idx_cat_sort (sort_order)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        // İlk kurulum: sabit kategorilerden tohumla
+        if ((int) db()->query('SELECT COUNT(*) FROM categories')->fetchColumn() === 0) {
+            $ins = db()->prepare('INSERT INTO categories (slug,label,label_en,sort_order) VALUES (?,?,?,?)');
+            $i = 0;
+            foreach (CATEGORIES as $slug => $label) {
+                $en = (defined('CAT_EN') && isset(CAT_EN[$slug])) ? CAT_EN[$slug] : '';
+                $ins->execute([$slug, $label, $en, $i++]);
+            }
+        }
+    } catch (Throwable $e) { error_log('categories migrasyon: ' . $e->getMessage()); }
 }
 
 // ── Ayar okuma/yazma ───────────────────────────────────────────

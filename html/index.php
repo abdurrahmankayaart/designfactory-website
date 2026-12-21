@@ -211,7 +211,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
     <?php if ($gallery): ?>
     <div class="g-filter rv">
       <button class="active" data-cat="all"><?= t('gal_all') ?></button>
-      <?php foreach (CATEGORIES as $slug => $label): if (!isset($usedCats[$slug])) continue; ?>
+      <?php foreach (all_cats() as $slug => $label): if (!isset($usedCats[$slug])) continue; ?>
         <button data-cat="<?= e($slug) ?>"><?= e(tcat($slug)) ?></button>
       <?php endforeach; ?>
     </div>
