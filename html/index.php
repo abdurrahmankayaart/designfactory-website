@@ -130,10 +130,12 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
     <video class="hero-media" id="heroVideo" autoplay muted loop playsinline preload="metadata"<?= $heroImg ? ' poster="'.e($heroImg).'"' : '' ?>>
       <source src="<?= e($heroVideo) ?>" type="<?= str_ends_with($heroVideo, '.webm') ? 'video/webm' : 'video/mp4' ?>">
     </video>
+    <?php if (get_setting('hero_video_sound', '')): ?>
     <button class="hero-mute" id="heroMute" type="button" data-muted="1" aria-label="Sesi aç / kapat">
       <svg class="ic ic-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="m22 9-6 6M16 9l6 6"/></svg>
       <svg class="ic ic-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 5 6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>
     </button>
+    <?php endif; ?>
   <?php else: ?>
     <img class="hero-media" src="<?= e($heroImg) ?>" alt="<?= e($siteName) ?>">
   <?php endif; ?>
