@@ -451,9 +451,9 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:500;line-height:1;letter-spac
    ADMIN PANEL
    ════════════════════════════════════════════════════════════ */
 .admin-body{background:var(--bg-3);color:var(--ink)}
-.admin-login{min-height:100vh;display:grid;place-items:center;padding:1.5rem;background:var(--dark-2);position:relative;overflow:hidden}
-.admin-login::before{content:"";position:absolute;inset:0;background:radial-gradient(70% 90% at 50% 0%,rgba(178,77,119,.18),transparent 60%)}
-.login-box{position:relative;background:var(--bg-2);padding:3rem 2.4rem;width:min(400px,92vw);text-align:center;box-shadow:var(--shadow)}
+.admin-login{min-height:100vh;display:grid;place-items:center;padding:1.5rem;background:var(--bg);position:relative;overflow:hidden}
+.admin-login::before{content:"";position:absolute;inset:0;background:radial-gradient(58% 70% at 50% -8%,rgba(100,36,68,.07),transparent 62%)}
+.login-box{position:relative;background:var(--bg-2);padding:3rem 2.4rem;width:min(400px,92vw);text-align:center;box-shadow:var(--shadow);border-top:3px solid var(--gold)}
 .login-box h1{font-family:var(--display);font-size:2rem;margin-bottom:.2rem;font-weight:500}
 .login-sub{font-family:var(--sans);font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);margin-bottom:1.8rem;font-weight:700}
 
@@ -494,6 +494,8 @@ h1,h2,h3,h4{font-family:var(--display);font-weight:500;line-height:1;letter-spac
   font-family:var(--sans);text-transform:uppercase;letter-spacing:.14em;font-weight:700;font-size:.76rem;padding:.9rem 1.8rem;transition:.3s}
 .btn-primary:hover{background:var(--gold-dk)}
 .btn-block{width:100%;justify-content:center}
+.admin-body .btn-primary{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.admin-body .btn-primary:hover{background:var(--ink-soft);border-color:var(--ink-soft);color:var(--bg)}
 .btn-danger{background:none;color:#b5485a;border:1px solid rgba(181,72,90,.45);cursor:pointer;
   font-family:var(--sans);text-transform:uppercase;letter-spacing:.1em;font-weight:700;font-size:.66rem;padding:.5rem .8rem;transition:.3s}
 .btn-danger:hover{background:#b5485a;color:#fff;border-color:#b5485a}

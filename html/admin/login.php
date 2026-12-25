@@ -48,7 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </div>
       <button type="submit" class="btn btn-primary btn-block" style="margin-top:.4rem">Giriş Yap</button>
     </form>
-    <p style="margin-top:1.4rem;font-size:.85rem"><a href="/" style="color:var(--accent-dk)">← Siteye Dön</a></p>
+    <p style="margin-top:1.4rem;font-size:.85rem"><a href="/" style="color:var(--gold-dk)">← Siteye Dön</a></p>
   </div>
 </div>
 </body>

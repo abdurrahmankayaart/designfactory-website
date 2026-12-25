@@ -13,7 +13,7 @@ admin_header('Panel');
   <a class="stat-card" href="/admin/gallery.php" style="color:inherit"><b><?= $galCount ?></b><span>Galeri görseli</span></a>
   <a class="stat-card" href="/admin/services.php" style="color:inherit"><b><?= $svcCount ?></b><span>Hizmet</span></a>
   <a class="stat-card" href="/admin/messages.php" style="color:inherit"><b><?= $msgCount ?></b><span>Toplam mesaj</span></a>
-  <a class="stat-card" href="/admin/messages.php" style="color:inherit"><b style="color:<?= $unread?'var(--gold-dk)':'var(--accent)' ?>"><?= $unread ?></b><span>Okunmamış mesaj</span></a>
+  <a class="stat-card" href="/admin/messages.php" style="color:inherit"><b style="color:<?= $unread?'var(--gold-dk)':'var(--muted)' ?>"><?= $unread ?></b><span>Okunmamış mesaj</span></a>
 </div>
 
 <div class="admin-card">
