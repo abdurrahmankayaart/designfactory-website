@@ -7,10 +7,11 @@ define('DB_PORT', getenv('DB_PORT') ?: '3306');
 define('DB_NAME', getenv('DB_NAME') ?: 'dugundb');
 define('DB_USER', getenv('DB_USER') ?: 'dugunuser');
 define('DB_PASS', getenv('DB_PASS') ?: 'guclu-sifre-degistir');
-define('ADMIN_PASSWORD', getenv('ADMIN_PASSWORD') ?: 'admin123');
+define('ADMIN_PASSWORD', getenv('ADMIN_PASSWORD') ?: '');   // boşsa panel girişi kapalı kalır (bkz. admin_password_ready)
 define('SITE_URL', rtrim(getenv('SITE_URL') ?: 'http://localhost:3000', '/'));
 define('UPLOAD_DIR', __DIR__ . '/uploads');
-define('ASSET_VER', '40');  // tüm sayfalarda tek cache-busting sürümü
+define('MAIL_AUTOLOAD', dirname(__DIR__) . '/vendor/autoload.php');   // PHPMailer, web kökünün dışında (bkz. Dockerfile)
+define('ASSET_VER', '41');  // tüm sayfalarda tek cache-busting sürümü
 
 // ── Galeri / hizmet kategorileri (slug => Görünen ad) ──────────
 const CATEGORIES = [
@@ -159,6 +160,18 @@ function ensure_schema(): void {
             }
         }
     } catch (Throwable $e) { error_log('categories migrasyon: ' . $e->getMessage()); }
+
+    // Eklemeli migrasyon — istek sınırlama (admin girişi + iletişim formu)
+    try {
+        db()->exec("CREATE TABLE IF NOT EXISTS rate_limits (
+            id INT AUTO_INCREMENT PRIMARY KEY,
+            bucket VARCHAR(30) NOT NULL,
+            client CHAR(64) NOT NULL,
+            created_at DATETIME NOT NULL,
+            INDEX idx_rl (bucket, client, created_at),
+            INDEX idx_rl_time (created_at)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+    } catch (Throwable $e) { error_log('rate_limits migrasyon: ' . $e->getMessage()); }
 }
 
 // ── Ayar okuma/yazma ───────────────────────────────────────────
@@ -351,6 +364,19 @@ function ga_snippet(): string {
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','$id');</script>";
 }
 
+// Google Harita: yapıştırılan koddan yalnızca Google embed adresini al (başka HTML/JS siteye geçmez)
+function maps_embed_src(string $code): string {
+    $code = html_entity_decode(trim($code), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $url  = preg_match('~\bsrc\s*=\s*["\']([^"\']+)["\']~i', $code, $m) ? trim($m[1]) : $code;
+    return preg_match('~^https://www\.google\.com/maps(/embed(/v1/[a-z]+)?)?\?[^\s"\'<>]+$~D', $url) ? $url : '';
+}
+
+// Formdan metin oku (dizi gönderilirse boş say — aksi halde trim()/hash_equals() 500 verir)
+function post_str(string $key): string {
+    $v = $_POST[$key] ?? '';
+    return is_string($v) ? $v : '';
+}
+
 // ── CSRF ───────────────────────────────────────────────────────
 function csrf_token(): string {
     if (session_status() === PHP_SESSION_NONE) session_start();
@@ -361,14 +387,68 @@ function csrf_field(): string {
     return '<input type="hidden" name="csrf_token" value="' . csrf_token() . '">';
 }
 function csrf_verify(): void {
-    $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? '';
+    $token = post_str('csrf_token') ?: ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? '');
     if (!hash_equals(csrf_token(), $token)) {
         http_response_code(403);
         die('Geçersiz istek (CSRF doğrulaması başarısız).');
     }
 }
 
+// ── İstek sınırlama (IP başına, DB'de) ─────────────────────────
+// Oturum çerezine bağlı DEĞİL: çerezi silmek sayacı sıfırlamaz.
+function ip_is_public(string $ip): bool {
+    return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false;
+}
+
+// Site Coolify proxy'sinin arkasında. Gerçek adres, proxy'nin yazdığı SON
+// X-Forwarded-For değeridir; önceki değerleri ziyaretçi uydurabilir.
+function client_ip(): string {
+    $ip = $_SERVER['REMOTE_ADDR'] ?? '';
+    if (!ip_is_public($ip) && !empty($_SERVER['HTTP_X_FORWARDED_FOR'])) {
+        $parts = explode(',', $_SERVER['HTTP_X_FORWARDED_FOR']);
+        $last  = trim(end($parts));
+        if (filter_var($last, FILTER_VALIDATE_IP)) $ip = $last;
+    }
+    return $ip;
+}
+
+// IP düz metin saklanmaz; IPv6'da /64 bloğu tek ziyaretçi sayılır
+function client_key(): string {
+    $ip  = client_ip();
+    $bin = @inet_pton($ip);
+    if ($bin !== false && strlen($bin) === 16) {
+        $mapped = str_repeat("\0", 10) . "\xff\xff";
+        $ip = str_starts_with($bin, $mapped) ? (string) inet_ntop(substr($bin, 12)) : bin2hex(substr($bin, 0, 8));
+    }
+    return hash_hmac('sha256', $ip, DB_PASS);
+}
+
+// Bu istek sınırın içindeyse true. Önce kaydedip sonra sayar: aynı anda gelen
+// istekler de sınırı aşamaz. Reddedilen istek kaydedilmez, bekleme süresi uzamaz.
+function rate_allow(string $bucket, int $max, int $seconds): bool {
+    if (!ip_is_public(client_ip())) $max *= 6;   // ziyaretçiler ayırt edilemiyor: ortak sayaç daha geniş
+    $key = client_key();
+    db()->exec('DELETE FROM rate_limits WHERE created_at < NOW() - INTERVAL 1 DAY');
+    db()->prepare('INSERT INTO rate_limits (bucket,client,created_at) VALUES (?,?,NOW())')->execute([$bucket, $key]);
+    $id = (int) db()->lastInsertId();
+    $st = db()->prepare('SELECT COUNT(*) FROM rate_limits WHERE bucket=? AND client=? AND created_at > NOW() - INTERVAL ? SECOND');
+    $st->execute([$bucket, $key, $seconds]);
+    if ((int) $st->fetchColumn() <= $max) return true;
+    db()->prepare('DELETE FROM rate_limits WHERE id=?')->execute([$id]);
+    return false;
+}
+
+function rate_clear(string $bucket): void {
+    db()->prepare('DELETE FROM rate_limits WHERE bucket=? AND client=?')->execute([$bucket, client_key()]);
+}
+
 // ── Admin oturumu ──────────────────────────────────────────────
+// Şifre boşsa, herkesin görebildiği örnek değerlerden biriyse ya da kısaysa panel açılmaz
+function admin_password_ready(): bool {
+    return mb_strlen(ADMIN_PASSWORD) >= 10
+        && !in_array(ADMIN_PASSWORD, ['admin-panel-sifresi-girin', 'guclu-sifre-degistir'], true);
+}
+
 function is_admin(): bool { return !empty($_SESSION['admin']); }
 
 function require_admin(): void {
@@ -459,8 +539,8 @@ function send_mail(string $subject, string $htmlBody, ?string $replyTo = null): 
     $smtp_from = getenv('SMTP_FROM') ?: $to;
     $site_name = get_setting('site_name', 'Düğün Organizasyon');
 
-    if ($smtp_host && $smtp_user && $smtp_pass && file_exists(__DIR__ . '/vendor/autoload.php')) {
-        require_once __DIR__ . '/vendor/autoload.php';
+    if ($smtp_host && $smtp_user && $smtp_pass && is_file(MAIL_AUTOLOAD)) {
+        require_once MAIL_AUTOLOAD;
         $mail = new PHPMailer\PHPMailer\PHPMailer(true);
         try {
             $mail->isSMTP();

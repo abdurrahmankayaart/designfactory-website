@@ -1,14 +1,17 @@
-FROM php:8.2-apache
+# ── PHPMailer (composer.lock'taki sürüm). Hata verirse build durur, eski sürüm yayında kalır. ──
+FROM composer:2.11 AS vendor
+WORKDIR /app
+COPY html/composer.json html/composer.lock ./
+RUN composer install --no-dev --optimize-autoloader --no-interaction
 
-# Sistem araçları (composer paketleri için git + unzip)
+FROM php:8.5-apache
+
+# GD için görsel kütüphaneleri
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends git unzip libpng-dev libjpeg-dev libwebp-dev libfreetype6-dev \
+    && apt-get install -y --no-install-recommends libpng-dev libjpeg-dev libwebp-dev libfreetype6-dev \
     && docker-php-ext-configure gd --with-jpeg --with-webp --with-freetype \
     && docker-php-ext-install pdo pdo_mysql mysqli gd \
     && rm -rf /var/lib/apt/lists/*
-
-# Composer
-COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
 # Apache modülleri
 RUN a2enmod rewrite headers deflate expires
@@ -30,12 +33,8 @@ RUN mkdir -p /var/www/html/uploads && chmod 777 /var/www/html/uploads
 # Uygulama dosyaları
 COPY html/ /var/www/html/
 COPY database/ /var/www/database/
-
-# Composer bağımlılıkları (composer.json varsa)
-WORKDIR /var/www/html
-# PHPMailer opsiyonel (SMTP ayarlıysa kullanılır). Composer advisory filtresi veya ağ
-# sorunu build'i kırmasın: başarısızsa atlanır, uygulama mail() fallback'ine döner.
-RUN if [ -f composer.json ]; then composer install --no-dev --optimize-autoloader --no-interaction --no-audit || echo "composer atlandi (opsiyonel bagimlilik)"; fi
+# Web kökünün dışında: tarayıcıdan erişilemez
+COPY --from=vendor /app/vendor /var/www/vendor
 
 # İzinler
 RUN find /var/www/html -type f -name "*.php" -exec chmod 644 {} \; \

@@ -76,7 +76,7 @@ admin_header('Galeri');
 
 <div class="admin-card">
   <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem">
-    <h2 style="margin:0"><?= $filter ? cat_label($filter) : 'Tüm Görseller' ?> (<?= count($items) ?>)</h2>
+    <h2 style="margin:0"><?= $filter ? e(cat_label($filter)) : 'Tüm Görseller' ?> (<?= count($items) ?>)</h2>
     <div style="display:flex;gap:.4rem;flex-wrap:wrap">
       <a href="/admin/gallery.php" class="chip <?= $filter===''?'active':'' ?>" style="text-decoration:none">Tümü (<?= $total ?>)</a>
       <?php foreach (all_cats() as $slug=>$label): ?>

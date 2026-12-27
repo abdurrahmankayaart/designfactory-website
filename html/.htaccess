@@ -28,7 +28,7 @@
 </IfModule>
 
 # ── Hassas dosyalara erişimi engelle ──
-<FilesMatch "^(config\.php|composer\.(json|lock)|\.env.*)$">
+<FilesMatch "^(config\.php|i18n\.php|composer\.(json|lock)|\.env.*)$">
   Require all denied
 </FilesMatch>
 

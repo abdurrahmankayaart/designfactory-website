@@ -23,3 +23,4 @@ tmp/
 
 # Canli ortam gizli bilgileri
 DEPLOY-SECRETS.txt
+HANDOFF.md

@@ -13,7 +13,7 @@ services:
       DB_NAME: ${DB_NAME:-dugundb}
       DB_USER: ${DB_USER:-dugunuser}
       DB_PASS: ${DB_PASS:-guclu-sifre-degistir}
-      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-admin123}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
       SITE_URL: ${SITE_URL:-https://www.designfactoryyy.com}
       CONTACT_EMAIL: ${CONTACT_EMAIL:-}
       SMTP_HOST: ${SMTP_HOST:-}

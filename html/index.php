@@ -7,15 +7,18 @@ ensure_schema();
 $formMsg = ''; $formOk = false;
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'contact') {
     csrf_verify();
-    $name  = trim($_POST['name'] ?? '');
-    $phone = trim($_POST['phone'] ?? '');
-    $email = trim($_POST['email'] ?? '');
-    $etype = trim($_POST['event_type'] ?? '');
-    $edate = trim($_POST['event_date'] ?? '');
-    $msg   = trim($_POST['message'] ?? '');
+    $name  = trim(post_str('name'));
+    $phone = trim(post_str('phone'));
+    $email = trim(post_str('email'));
+    $etype = trim(post_str('event_type'));
+    $edate = trim(post_str('event_date'));
+    $msg   = trim(post_str('message'));
     if (!empty($_POST['website'])) { redirect('/#iletisim'); }
     if ($name === '' || ($phone === '' && $email === '')) {
         $formMsg = t('form_err');
+    } elseif (!rate_allow('contact', 6, 3600)) {
+        http_response_code(429);
+        $formMsg = t('form_limit');
     } else {
         db()->prepare('INSERT INTO messages (name,phone,email,event_type,event_date,message) VALUES (?,?,?,?,?,?)')
             ->execute([mb_substr($name,0,120), mb_substr($phone,0,40), mb_substr($email,0,190),
@@ -63,7 +66,7 @@ $ig    = ig_handle(get_setting('instagram', ''));
 $phone = get_setting('phone', '');
 $waNum = preg_replace('/\D+/', '', get_setting('whatsapp', ''));
 $addr  = get_setting('address', '');
-$mapEmbed = get_setting('maps_embed', '');
+$mapSrc = maps_embed_src(get_setting('maps_embed', ''));
 
 // Marka monogramı (DF)
 $mono = '';
@@ -383,7 +386,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
           </div>
         </div>
         <?php endif; ?>
-        <?php if ($mapEmbed): ?><div class="c-map"><?= $mapEmbed ?></div><?php endif; ?>
+        <?php if ($mapSrc): ?><div class="c-map"><iframe src="<?= e($mapSrc) ?>" title="Google Maps" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div><?php endif; ?>
       </div>
       <div class="form rv rv-d1">
         <?php if ($formMsg): ?><div class="alert alert-<?= $formOk ? 'success':'danger' ?>"><?= e($formMsg) ?></div><?php endif; ?>
@@ -391,10 +394,10 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
           <?= csrf_field() ?>
           <input type="hidden" name="form" value="contact">
           <div style="position:absolute;left:-9999px"><label>Web<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-          <div class="fg"><label><?= t('form_name') ?></label><input type="text" name="name" class="ctrl" required value="<?= e($_POST['name'] ?? '') ?>"></div>
+          <div class="fg"><label><?= t('form_name') ?></label><input type="text" name="name" class="ctrl" required value="<?= e(post_str('name')) ?>"></div>
           <div class="form-row">
-            <div class="fg"><label><?= t('form_phone') ?></label><input type="tel" name="phone" class="ctrl" value="<?= e($_POST['phone'] ?? '') ?>"></div>
-            <div class="fg"><label><?= t('form_email') ?></label><input type="email" name="email" class="ctrl" value="<?= e($_POST['email'] ?? '') ?>"></div>
+            <div class="fg"><label><?= t('form_phone') ?></label><input type="tel" name="phone" class="ctrl" value="<?= e(post_str('phone')) ?>"></div>
+            <div class="fg"><label><?= t('form_email') ?></label><input type="email" name="email" class="ctrl" value="<?= e(post_str('email')) ?>"></div>
           </div>
           <div class="form-row">
             <div class="fg"><label><?= t('form_etype') ?></label>
@@ -404,9 +407,9 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
                 <option><?= t('opt_henna') ?></option><option><?= t('opt_birthday') ?></option><option><?= t('opt_corporate') ?></option><option><?= t('opt_other') ?></option>
               </select>
             </div>
-            <div class="fg"><label><?= t('form_date') ?></label><input type="date" name="event_date" class="ctrl" value="<?= e($_POST['event_date'] ?? '') ?>"></div>
+            <div class="fg"><label><?= t('form_date') ?></label><input type="date" name="event_date" class="ctrl" value="<?= e(post_str('event_date')) ?>"></div>
           </div>
-          <div class="fg"><label><?= t('form_msg') ?></label><textarea name="message" class="ctrl" placeholder="<?= e(t('form_msg_ph')) ?>"><?= e($_POST['message'] ?? '') ?></textarea></div>
+          <div class="fg"><label><?= t('form_msg') ?></label><textarea name="message" class="ctrl" placeholder="<?= e(t('form_msg_ph')) ?>"><?= e(post_str('message')) ?></textarea></div>
           <button type="submit" class="btn btn-fill btn-block"><?= t('form_submit') ?> <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17L17 7M17 7H8M17 7V16"/></svg></button>
           <p class="form-note"><?= t('form_note') ?> <a href="/gizlilik.php<?= lang_q() ?>"><?= t('kvkk') ?></a>.</p>
         </form>

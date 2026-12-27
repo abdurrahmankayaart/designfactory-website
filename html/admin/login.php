@@ -2,24 +2,33 @@
 require_once __DIR__ . '/../config.php';
 session_start();
 if (is_admin()) redirect('/admin/index.php');
+ensure_schema();
 
 $error = '';
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$ready = admin_password_ready();
+if (!$ready) {
+    $error = 'Panel girişi kapalı. Coolify\'da ADMIN_PASSWORD değerini en az 10 karakter olacak şekilde ayarlayıp siteyi yeniden yayınlayın.';
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
-    $now = time();
-    $attempts = array_filter($_SESSION['login_attempts'] ?? [], fn($t) => $now - $t < 600);
-    if (count($attempts) >= 5) {
-        $error = 'Çok fazla başarısız deneme. 10 dakika bekleyin.';
-    } elseif (hash_equals(ADMIN_PASSWORD, $_POST['password'] ?? '')) {
-        session_regenerate_id(true);
-        $_SESSION['admin'] = true;
-        $_SESSION['admin_time'] = $now;
-        unset($_SESSION['login_attempts']);
-        redirect('/admin/index.php');
-    } else {
-        $attempts[] = $now;
-        $_SESSION['login_attempts'] = $attempts;
-        $error = 'Hatalı şifre. (' . count($attempts) . '/5)';
+    try {
+        if (!rate_allow('login', 5, 600)) {
+            http_response_code(429);
+            error_log('Admin login: rate limit exceeded.');
+            $error = 'Çok fazla deneme yapıldı. 10 dakika sonra tekrar deneyin.';
+        } elseif (hash_equals(hash('sha256', ADMIN_PASSWORD), hash('sha256', post_str('password')))) {
+            rate_clear('login');
+            session_regenerate_id(true);
+            $_SESSION['admin'] = true;
+            $_SESSION['admin_time'] = time();
+            redirect('/admin/index.php');
+        } else {
+            $error = 'Hatalı şifre. 10 dakika içinde en fazla 5 deneme yapabilirsiniz.';
+        }
+    } catch (Throwable $e) {
+        // Sayaç çalışmıyorsa şifre denemesine izin verme
+        http_response_code(503);
+        error_log('Admin login: ' . $e->getMessage());
+        $error = 'Şu an giriş yapılamıyor. Birazdan tekrar deneyin.';
     }
 }
 ?>
@@ -40,6 +49,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <img src="/img/logo-dark.png?v=<?= ASSET_VER ?>" alt="<?= e(get_setting('site_name','Design Factory')) ?>" style="height:50px;width:auto;margin:0 auto 1rem">
     <p class="login-sub">Yönetim Paneli</p>
     <?php if ($error): ?><div class="alert alert-danger"><?= e($error) ?></div><?php endif; ?>
+    <?php if ($ready): ?>
     <form method="POST">
       <?= csrf_field() ?>
       <div class="form-group" style="text-align:left">
@@ -48,6 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
       </div>
       <button type="submit" class="btn btn-primary btn-block" style="margin-top:.4rem">Giriş Yap</button>
     </form>
+    <?php endif; ?>
     <p style="margin-top:1.4rem;font-size:.85rem"><a href="/" style="color:var(--gold-dk)">← Siteye Dön</a></p>
   </div>
 </div>

@@ -21,7 +21,7 @@ silebilir, hizmet ve iletişim bilgilerini düzenleyebilir.
 docker compose up --build
 ```
 - Site: http://localhost:3000
-- Yönetim: http://localhost:3000/admin  (varsayılan şifre: `admin123` — `ADMIN_PASSWORD` ile değiştirin)
+- Yönetim: http://localhost:3000/admin  (şifre: `ADMIN_PASSWORD`, en az 10 karakter; ayarlı değilse giriş kapalıdır)
 
 ## Coolify ile yayına alma
 1. Bu klasörü bir GitHub reposuna gönderin (kendi ayrı reposu — abdurrahmankaya.com'dan bağımsız).

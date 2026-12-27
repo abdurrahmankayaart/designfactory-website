@@ -102,14 +102,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect('/admin/settings.php');
     }
 
+    $mapBad = false;
     foreach ($fields as $key => $_) {
         if (array_key_exists($key, $_POST)) {
-            $val = trim((string)$_POST[$key]);
+            $val = trim(post_str($key));
+            if ($key === 'maps_embed' && $val !== '') {
+                $val = maps_embed_src($val);
+                if ($val === '') { $mapBad = true; continue; }   // eski harita kalsın
+            }
             if ($key === 'whatsapp') $val = preg_replace('/\D+/', '', $val);
             set_setting($key, $val);
         }
     }
-    flash('Ayarlar kaydedildi.');
+    if ($mapBad) flash('Diğer ayarlar kaydedildi, harita kaydedilmedi. Google Haritalar → Paylaş → Harita yerleştir kodunu yapıştırın.', 'danger');
+    else flash('Ayarlar kaydedildi.');
     redirect('/admin/settings.php');
 }
 

@@ -165,6 +165,7 @@ const I18N = [
     'opt_wedding' => 'Düğün', 'opt_engagement' => 'Nişan', 'opt_proposal' => 'Söz / İsteme',
     'opt_henna' => 'Kına Gecesi', 'opt_birthday' => 'Doğum Günü', 'opt_corporate' => 'Kurumsal', 'opt_other' => 'Diğer',
     'form_err' => 'Lütfen adınızı ve en az bir iletişim bilgisi (telefon veya e-posta) girin.',
+    'form_limit' => 'Kısa sürede çok fazla talep gönderildi. Lütfen daha sonra tekrar deneyin ya da bizi telefonla veya WhatsApp\'tan arayın.',
     'form_ok' => 'Talebiniz alındı. En kısa sürede dönüş yapacağız.',
     'kvkk' => 'Gizlilik &amp; KVKK',
     // Footer
@@ -269,6 +270,7 @@ const I18N = [
     'opt_wedding' => 'Wedding', 'opt_engagement' => 'Engagement', 'opt_proposal' => 'Proposal',
     'opt_henna' => 'Henna Night', 'opt_birthday' => 'Birthday', 'opt_corporate' => 'Corporate', 'opt_other' => 'Other',
     'form_err' => 'Please enter your name and at least one contact detail (phone or email).',
+    'form_limit' => 'Too many requests in a short time. Please try again later, or reach us by phone or WhatsApp.',
     'form_ok' => 'Your request has been received. We will get back to you soon.',
     'kvkk' => 'Privacy &amp; GDPR',
     'footer_tagline' => 'Turn-key décor studio for weddings, engagements and special days.',
