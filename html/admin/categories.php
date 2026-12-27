@@ -11,7 +11,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($label === '') {
             flash('Kategori adı boş olamaz.', 'danger');
         } else {
-            $base = slugify($label); if ($base === '') $base = 'kategori';
+            $base = trim(substr(slugify($label), 0, 28), '-') ?: 'kategori';   // gallery.category en fazla 32 karakter
             $slug = $base; $n = 2;
             $chk = db()->prepare('SELECT COUNT(*) FROM categories WHERE slug=?');
             while (true) { $chk->execute([$slug]); if (!(int)$chk->fetchColumn()) break; $slug = $base . '-' . $n++; }
@@ -83,7 +83,7 @@ admin_header('Kategoriler');
   <?php if ($rows): ?>
   <div class="cat-list" style="display:grid;gap:.55rem">
     <?php foreach ($rows as $c): $cnt = $counts[$c['slug']] ?? 0; ?>
-      <div class="cat-row" style="display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1fr) 72px auto auto;gap:.5rem;align-items:center;padding:.55rem;border:1px solid var(--line);border-radius:10px">
+      <div class="cat-row">
         <form method="POST" style="display:contents">
           <?= csrf_field() ?>
           <input type="hidden" name="action" value="update">

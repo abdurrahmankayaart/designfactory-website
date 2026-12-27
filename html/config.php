@@ -7,11 +7,11 @@ define('DB_PORT', getenv('DB_PORT') ?: '3306');
 define('DB_NAME', getenv('DB_NAME') ?: 'dugundb');
 define('DB_USER', getenv('DB_USER') ?: 'dugunuser');
 define('DB_PASS', getenv('DB_PASS') ?: 'guclu-sifre-degistir');
-define('ADMIN_PASSWORD', getenv('ADMIN_PASSWORD') ?: '');   // boşsa panel girişi kapalı kalır (bkz. admin_password_ready)
+define('ADMIN_PASSWORD', trim((string) getenv('ADMIN_PASSWORD')));   // boşsa panel girişi kapalı kalır (bkz. admin_password_ready)
 define('SITE_URL', rtrim(getenv('SITE_URL') ?: 'http://localhost:3000', '/'));
 define('UPLOAD_DIR', __DIR__ . '/uploads');
 define('MAIL_AUTOLOAD', dirname(__DIR__) . '/vendor/autoload.php');   // PHPMailer, web kökünün dışında (bkz. Dockerfile)
-define('ASSET_VER', '41');  // tüm sayfalarda tek cache-busting sürümü
+define('ASSET_VER', '42');  // tüm sayfalarda tek cache-busting sürümü
 
 // ── Galeri / hizmet kategorileri (slug => Görünen ad) ──────────
 const CATEGORIES = [
@@ -205,6 +205,29 @@ function slugify(string $text): string {
     $text = strtolower(strtr($text, $tr));
     $text = preg_replace('/[^a-z0-9\s-]/', '', $text);
     return preg_replace('/[\s-]+/', '-', trim($text));
+}
+
+// Veritabanı saati UTC tutulur; panelde Türkiye saatiyle göster
+function tr_time(string $utc, string $format = 'd.m.Y H:i'): string {
+    try { return (new DateTime($utc, new DateTimeZone('UTC')))->setTimezone(new DateTimeZone('Europe/Istanbul'))->format($format); }
+    catch (Throwable) { return ''; }
+}
+
+// JSON yanıtı ver ve bitir (panelin arka plan istekleri)
+function json_out(array $data, int $code = 200): never {
+    http_response_code($code);
+    header('Content-Type: application/json; charset=utf-8');
+    exit(json_encode($data, JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE));
+}
+
+// Telefonu WhatsApp biçimine çevir (0532… → 90532…). WhatsApp'a uygun değilse ''.
+function wa_number(string $phone): string {
+    $d = preg_replace('/\D+/', '', $phone);
+    $intl = str_starts_with(trim($phone), '+');
+    if (str_starts_with($d, '00')) { $d = substr($d, 2); $intl = true; }
+    if (preg_match('/^0?(5\d{9})$/', $d, $m)) return '90' . $m[1];
+    if (preg_match('/^905\d{9}$/', $d)) return $d;
+    return $intl && !str_starts_with($d, '90') && preg_match('/^\d{8,15}$/', $d) ? $d : '';
 }
 
 // Telefonu sadece rakam+ olarak döndür (tel: linki)
@@ -466,6 +489,8 @@ function upload_image(array $file, string $prefix = 'img'): ?string {
     $mime  = finfo_file($finfo, $file['tmp_name']);
     finfo_close($finfo);
     if (!isset($allowed[$mime])) return null;
+    $dim = @getimagesize($file['tmp_name']);
+    if (!$dim || $dim[0] * $dim[1] > 40_000_000) return null;   // 40 MP üstü GD belleğini taşırır
 
     if (!is_dir(UPLOAD_DIR)) @mkdir(UPLOAD_DIR, 0777, true);
     $name = $prefix . '-' . bin2hex(random_bytes(8)) . '.' . $allowed[$mime];
@@ -503,7 +528,12 @@ function resize_image_file(string $abs, int $max = 1600, int $q = 78): void {
     $info = @getimagesize($abs);
     if (!$info) return;
     [$w, $h] = $info; $type = $info[2];
-    if ($w <= $max && $h <= $max && filesize($abs) < 500 * 1024) return;
+    // Telefon fotoğrafı: çekim yönü EXIF'te durur, GD onu okumaz. EXIF varsa her zaman yeniden
+    // kaydedilir: hem yön düzelir hem de konum (GPS) bilgisi yayınlanmaz.
+    $exif   = $type === IMAGETYPE_JPEG && function_exists('exif_read_data') ? (@exif_read_data($abs) ?: []) : [];
+    $orient = (int) ($exif['Orientation'] ?? 1);
+    $meta   = (bool) preg_match('/IFD0|EXIF|GPS/', $exif['SectionsFound'] ?? '');
+    if (!$meta && $w <= $max && $h <= $max && filesize($abs) < 500 * 1024) return;
     switch ($type) {
         case IMAGETYPE_JPEG: $src = @imagecreatefromjpeg($abs); break;
         case IMAGETYPE_PNG:  $src = @imagecreatefrompng($abs);  break;
@@ -516,6 +546,10 @@ function resize_image_file(string $abs, int $max = 1600, int $q = 78): void {
     $dst = imagecreatetruecolor($nw, $nh);
     if ($type === IMAGETYPE_PNG) { imagealphablending($dst, false); imagesavealpha($dst, true); }
     imagecopyresampled($dst, $src, 0, 0, 0, 0, $nw, $nh, $w, $h);
+    $turn = [3 => 180, 5 => 270, 6 => 270, 7 => 90, 8 => 90][$orient] ?? 0;
+    if ($turn) $dst = imagerotate($dst, $turn, 0);
+    if (in_array($orient, [2, 5, 7], true)) imageflip($dst, IMG_FLIP_HORIZONTAL);
+    if ($orient === 4) imageflip($dst, IMG_FLIP_VERTICAL);
     switch ($type) {
         case IMAGETYPE_PNG:  imagepng($dst, $abs, 6); break;
         case IMAGETYPE_WEBP: imagewebp($dst, $abs, $q); break;

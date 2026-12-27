@@ -37,7 +37,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'contact
 $siteName = get_setting('site_name', 'Design Factory');
 $tagline  = get_setting('site_tagline', '');
 $services = db()->query('SELECT * FROM services ORDER BY sort_order, id')->fetchAll();
-$gallery  = db()->query('SELECT * FROM gallery ORDER BY featured DESC, sort_order, id DESC')->fetchAll();
+$gallery  = db()->query('SELECT * FROM gallery ORDER BY sort_order, id DESC')->fetchAll();
 try { $blogPosts = db()->query('SELECT * FROM posts WHERE published=1 ORDER BY created_at DESC, id DESC LIMIT 3')->fetchAll(); }
 catch (Throwable) { $blogPosts = []; }
 try { $events = db()->query('SELECT e.*, (SELECT COUNT(*) FROM event_images ei WHERE ei.event_id=e.id) AS photo_count FROM events e ORDER BY e.featured DESC, e.sort_order, e.id DESC')->fetchAll(); }
@@ -58,7 +58,6 @@ foreach ($gallery as $g) {
     if (!isset($catFirst[$g['category']])) $catFirst[$g['category']] = $g['image'];
 }
 $heroImg = get_setting('hero_image', '');
-if (!$heroImg) { foreach ($gallery as $g) { if ($g['featured']) { $heroImg = $g['image']; break; } } }
 if (!$heroImg && $gallery) $heroImg = $gallery[0]['image'];
 if (!$heroImg) $heroImg = '/img/hero-default.jpg';   // varsayılan hero görseli (repoda gömülü)
 

@@ -8,7 +8,7 @@
     <a href="/admin/events.php"   class="<?= $cur==='events.php'?'active':'' ?>">Etkinlikler</a>
     <a href="/admin/blog.php"     class="<?= $cur==='blog.php'?'active':'' ?>">Blog</a>
     <a href="/admin/services.php" class="<?= $cur==='services.php'?'active':'' ?>">Hizmetler</a>
-    <a href="/admin/messages.php" class="<?= $cur==='messages.php'?'active':'' ?>">Mesajlar<?php if($unread):?><span class="badge"><?= $unread ?></span><?php endif;?></a>
+    <a href="/admin/messages.php" class="<?= $cur==='messages.php'?'active':'' ?>">Mesajlar<?php if($unread):?><span class="badge" data-unread><?= $unread ?></span><?php endif;?></a>
     <span class="sep">Ayarlar</span>
     <a href="/admin/settings.php" class="<?= $cur==='settings.php'?'active':'' ?>">Site Ayarları</a>
     <a href="/admin/logout.php" style="margin-top:.6rem">Çıkış Yap</a>

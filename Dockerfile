@@ -10,7 +10,7 @@ FROM php:8.5-apache
 RUN apt-get update \
     && apt-get install -y --no-install-recommends libpng-dev libjpeg-dev libwebp-dev libfreetype6-dev \
     && docker-php-ext-configure gd --with-jpeg --with-webp --with-freetype \
-    && docker-php-ext-install pdo pdo_mysql mysqli gd \
+    && docker-php-ext-install pdo pdo_mysql mysqli gd exif \
     && rm -rf /var/lib/apt/lists/*
 
 # Apache modülleri
@@ -21,7 +21,7 @@ COPY docker/apache-site.conf /etc/apache2/conf-available/site.conf
 RUN a2enconf site
 
 # PHP upload limitleri
-RUN printf '%s\n' "upload_max_filesize=64M" "post_max_size=70M" "memory_limit=256M" \
+RUN printf '%s\n' "upload_max_filesize=64M" "post_max_size=70M" "memory_limit=256M" "max_file_uploads=60" \
     > /usr/local/etc/php/conf.d/uploads.ini
 
 # PHP güvenlik sertleştirme (zz- öneki en son yüklenir, önceki ayarları ezer)

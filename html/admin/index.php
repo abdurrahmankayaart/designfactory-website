@@ -36,8 +36,8 @@ admin_header('Panel');
       <tr class="<?= $m['is_read']?'':'row-unread' ?>">
         <td><b><?= e($m['name']) ?></b></td>
         <td><?= e($m['phone'] ?: $m['email']) ?></td>
-        <td><?= e($m['event_type']) ?> <?= $m['event_date']? '· '.e($m['event_date']):'' ?></td>
-        <td><?= e(date('d.m.Y H:i', strtotime($m['created_at']))) ?></td>
+        <td><?= e($m['event_type']) ?> <?= $m['event_date']? '· '.e(msg_date($m['event_date'])):'' ?></td>
+        <td><?= e(tr_time($m['created_at'])) ?></td>
       </tr>
     <?php endforeach; ?>
     </tbody>

@@ -1,211 +1,234 @@
 <?php
 require_once __DIR__ . '/_layout.php';
 
-// Düzenlenebilir ayar alanları
+const DEFAULT_VIDEO = '/video/hero.mp4';       // repoda gömülü hero videosu
+const DEFAULT_HERO  = '/img/hero-default.jpg';
+
+$sections = ['metin' => 'Metinler', 'iletisim' => 'İletişim', 'gorsel' => 'Ana sayfa görselleri', 'baglanti' => 'Bağlantılar'];
+
+// Metin alanları: anahtar => [başlık, tür, açıklama]
 $fields = [
-  'site_name'     => ['Site / Firma Adı', 'text'],
-  'site_tagline'  => ['Slogan (kısa)', 'text'],
-  'hero_title'    => ['Ana Başlık (hero)', 'text'],
-  'hero_subtitle' => ['Ana Açıklama (hero)', 'textarea'],
-  'about_title'   => ['Hakkımızda Başlığı', 'text'],
-  'about_text'    => ['Hakkımızda Metni (paragraflar için satır atlayın)', 'textarea'],
-  'cta_text'      => ['Çağrı Metni (CTA)', 'text'],
-  'stat_events'   => ['İstatistik: Organizasyon sayısı', 'text'],
-  'stat_years'    => ['İstatistik: Yıl deneyim', 'text'],
-  'phone'         => ['Telefon', 'text'],
-  'whatsapp'      => ['WhatsApp (ülke koduyla, sadece rakam: 905xx...)', 'text'],
-  'email'         => ['E-posta', 'text'],
-  'instagram'     => ['Instagram (kullanıcı adı veya link)', 'text'],
-  'facebook'      => ['Facebook (kullanıcı adı veya link — opsiyonel)', 'text'],
-  'tiktok'        => ['TikTok (kullanıcı adı veya link — opsiyonel)', 'text'],
-  'youtube'       => ['YouTube (kanal adı veya link — opsiyonel)', 'text'],
-  'address'       => ['Adres / Konum', 'text'],
-  'working_hours' => ['Çalışma Saatleri', 'text'],
-  'maps_embed'    => ['Google Haritalar Embed Kodu (<iframe...>)', 'textarea'],
-  'ga_id'         => ['Google Analytics ID (G-XXXX)', 'text'],
+  'metin' => [
+    'site_name'     => ['Firma adı', 'text', ''],
+    'site_tagline'  => ['Slogan', 'text', 'Tarayıcı sekmesinde ve sayfanın en altında görünür.'],
+    'hero_title'    => ['Ana sayfa başlığı', 'text', 'Videonun üzerindeki büyük yazı.'],
+    'hero_subtitle' => ['Ana sayfa açıklaması', 'textarea', 'Başlığın altında ve Google sonuçlarında görünür.'],
+  ],
+  'iletisim' => [
+    'phone'         => ['Telefon', 'tel', ''],
+    'whatsapp'      => ['WhatsApp numarası', 'tel', 'Sitedeki WhatsApp düğmesi bu numaraya yazar. 0532… biçiminde girebilirsiniz.'],
+    'email'         => ['E-posta', 'email', ''],
+    'address'       => ['Adres / konum', 'text', ''],
+    'working_hours' => ['Çalışma saatleri', 'text', ''],
+    'instagram'     => ['Instagram', 'text', 'Kullanıcı adı veya bağlantı.'],
+    'facebook'      => ['Facebook', 'text', 'Boş bırakırsanız sitede görünmez.'],
+    'tiktok'        => ['TikTok', 'text', 'Boş bırakırsanız sitede görünmez.'],
+    'youtube'       => ['YouTube', 'text', 'Boş bırakırsanız sitede görünmez.'],
+    'maps_embed'    => ['Google Haritalar', 'textarea', 'Google Haritalar → Paylaş → Harita yerleştirme → HTML\'yi kopyala. Buraya yapıştırın.'],
+  ],
+  'baglanti' => [
+    'ga_id'         => ['Google Analytics kimliği', 'text', 'G- ile başlar. Boş bırakırsanız ziyaret ölçümü kapalıdır.'],
+  ],
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_verify();
+    $sec  = isset($sections[post_str('s')]) ? post_str('s') : 'metin';
+    $back = '/admin/settings.php?s=' . $sec;
 
-    if (($_POST['action'] ?? '') === 'about_image') {
-        $path = upload_image($_FILES['about_image'] ?? [], 'about');
-        if ($path) {
-            delete_upload(get_setting('about_image',''));
-            set_setting('about_image', $path);
-            flash('Hakkımızda görseli güncellendi.');
-        } else {
-            flash('Görsel yüklenemedi (JPG, PNG, WEBP — maks. 25MB).', 'danger');
-        }
-        redirect('/admin/settings.php');
-    }
+    switch (post_str('action')) {
+        case 'about_image':
+            if ($path = upload_image($_FILES['about_image'] ?? [], 'about')) {
+                delete_upload(get_setting('about_image', ''));
+                set_setting('about_image', $path);
+                flash('Hakkımızda fotoğrafı güncellendi.');
+            } else flash('Fotoğraf yüklenemedi. JPG, PNG veya WEBP olmalı, en fazla 25 MB.', 'danger');
+            redirect($back);
 
-    if (($_POST['action'] ?? '') === 'ig_token') {
-        $tok = trim((string) ($_POST['ig_token'] ?? ''));
-        set_setting('ig_token', $tok);
-        set_setting('ig_token_at', $tok !== '' ? (string) time() : '0');
-        set_setting('ig_cache_at', '0');     // cache'i düşür, hemen yeniden çek
-        set_setting('ig_cache', '[]');
-        if ($tok !== '') {
-            $m = ig_media(8);                // bağlantıyı hemen test et
-            flash($m
-                ? ('Instagram bağlandı — ' . count($m) . ' gönderi canlı çekildi.')
-                : 'Token kaydedildi ama gönderi çekilemedi. Token geçersiz/süresi dolmuş olabilir.',
-                $m ? 'success' : 'danger');
-        } else {
-            flash('Instagram token kaldırıldı — grid galeriden beslenecek.');
-        }
-        redirect('/admin/settings.php');
-    }
+        case 'hero_image':
+            if ($path = upload_image($_FILES['hero_image'] ?? [], 'hero')) {
+                delete_upload(get_setting('hero_image', ''));
+                set_setting('hero_image', $path);
+                flash('Kapak görseli güncellendi.');
+            } else flash('Fotoğraf yüklenemedi. JPG, PNG veya WEBP olmalı, en fazla 25 MB.', 'danger');
+            redirect($back);
 
-    if (($_POST['action'] ?? '') === 'hero_video') {
-        $path = upload_video($_FILES['hero_video_file'] ?? [], 'hero');
-        if ($path) {
-            delete_upload(get_setting('hero_video', ''));   // eski yüklenen dosyayı sil (sadece /uploads ise)
-            set_setting('hero_video', $path);
-            flash('Hero videosu yüklendi — ana sayfa artık sinematik oynatıyor.');
-        } else {
-            $url = trim((string) ($_POST['hero_video_url'] ?? ''));
-            if ($url === '') {
-                delete_upload(get_setting('hero_video', ''));
-                set_setting('hero_video', '');
-                flash('Hero videosu kaldırıldı — banner görünümüne dönüldü.');
-            } elseif (preg_match('~^https://~', $url)) {
-                $old = get_setting('hero_video', '');
-                if ($old !== $url) delete_upload($old);
-                set_setting('hero_video', $url);
-                flash('Hero video adresi kaydedildi.');
-            } else {
-                flash('Video yüklenemedi (MP4/WEBM, maks. 60MB) ya da geçerli bir https:// adresi girin.', 'danger');
-            }
-        }
-        redirect('/admin/settings.php');
-    }
-
-    if (($_POST['action'] ?? '') === 'hero_image_pic') {
-        if (!empty($_FILES['hero_image']['name'])) {
-            $p = upload_image($_FILES['hero_image'], 'hero');
-            if ($p) {
-                $old = get_setting('hero_image', '');
-                if ($old && $old !== '/img/hero-default.jpg') delete_upload($old);
-                set_setting('hero_image', $p);
-                flash('Hero görseli güncellendi.');
-            } else {
-                flash('Görsel yüklenemedi (JPG, PNG, WEBP — maks. 25MB).', 'danger');
-            }
-        } else {
-            $old = get_setting('hero_image', '');
-            if ($old && $old !== '/img/hero-default.jpg') delete_upload($old);
+        case 'hero_image_reset':
+            delete_upload(get_setting('hero_image', ''));
             set_setting('hero_image', '');
-            flash('Hero görseli sıfırlandı (varsayılana döndü).');
-        }
-        redirect('/admin/settings.php');
+            flash('Kapak görseli varsayılana döndü.');
+            redirect($back);
+
+        case 'hero_video':
+            $old = get_setting('hero_video', '');
+            $url = trim(post_str('hero_video_url'));
+            if (!empty($_FILES['hero_video_file']['name'])) {
+                $new = upload_video($_FILES['hero_video_file'], 'hero');
+                $err = 'Video yüklenemedi. MP4 veya WEBM olmalı, en fazla 60 MB.';
+            } else {
+                $new = preg_match('~^https://\S+$~', $url) ? $url : null;
+                $err = 'Bir video dosyası seçin ya da https:// ile başlayan bir adres yazın.';
+            }
+            if ($new) {
+                if ($old !== $new) delete_upload($old);
+                set_setting('hero_video', $new);
+                flash('Ana sayfa videosu güncellendi.');
+            } else flash($err, 'danger');
+            redirect($back);
+
+        case 'hero_video_default':
+        case 'hero_video_remove':
+            delete_upload(get_setting('hero_video', ''));
+            $keep = post_str('action') === 'hero_video_default';
+            set_setting('hero_video', $keep ? DEFAULT_VIDEO : '');
+            flash($keep ? 'Hazır videoya dönüldü.' : 'Video kaldırıldı. Ana sayfada kapak görseli görünüyor.');
+            redirect($back);
+
+        case 'ig_token':
+        case 'ig_remove':
+            $tok = post_str('action') === 'ig_token' ? trim(post_str('ig_token')) : '';
+            if ($tok === '' && post_str('action') === 'ig_token') { flash('Erişim anahtarı boş.', 'danger'); redirect($back); }
+            set_setting('ig_token', $tok);
+            set_setting('ig_token_at', $tok !== '' ? (string) time() : '0');
+            set_setting('ig_cache_at', '0');     // cache'i düşür, hemen yeniden çek
+            set_setting('ig_cache', '[]');
+            if ($tok === '') flash('Instagram bağlantısı kaldırıldı.');
+            elseif ($m = ig_media(8)) flash('Instagram bağlandı, ' . count($m) . ' gönderi geldi.');
+            else flash('Anahtar kaydedildi ama gönderi gelmedi. Anahtar geçersiz ya da süresi dolmuş olabilir.', 'danger');
+            redirect($back);
     }
 
-    $mapBad = false;
-    foreach ($fields as $key => $_) {
-        if (array_key_exists($key, $_POST)) {
-            $val = trim(post_str($key));
-            if ($key === 'maps_embed' && $val !== '') {
-                $val = maps_embed_src($val);
-                if ($val === '') { $mapBad = true; continue; }   // eski harita kalsın
+    // Metin alanları: geçersiz olan kaydedilmez, eskisi kalır
+    $errors = [];
+    foreach ($fields[$sec] ?? [] as $key => $_) {
+        if (!isset($_POST[$key])) continue;
+        $val = $raw = trim(post_str($key));
+        if ($raw !== '') {
+            if ($key === 'whatsapp') {   // 0532… → 90532…; sabit hat da olabilir (WhatsApp Business)
+                $d = ltrim(preg_replace('/\D+/', '', $raw), '0');
+                if (strlen($d) === 10) $d = '90' . $d;
+                $val = preg_match('/^\d{11,15}$/', $d) ? $d : '';
             }
-            if ($key === 'whatsapp') $val = preg_replace('/\D+/', '', $val);
-            set_setting($key, $val);
+            if ($key === 'maps_embed') $val = maps_embed_src($raw);
+            if ($key === 'ga_id')      $val = preg_match('/^G-[A-Z0-9]+$/', strtoupper($raw)) ? strtoupper($raw) : '';
+            if ($key === 'email')      $val = filter_var($raw, FILTER_VALIDATE_EMAIL) ?: '';
+            if ($val === '') { $errors[] = $fields[$sec][$key][0]; continue; }
         }
+        set_setting($key, $val);
     }
-    if ($mapBad) flash('Diğer ayarlar kaydedildi, harita kaydedilmedi. Google Haritalar → Paylaş → Harita yerleştir kodunu yapıştırın.', 'danger');
-    else flash('Ayarlar kaydedildi.');
-    redirect('/admin/settings.php');
+    $errors ? flash('Şu alan geçerli görünmediği için kaydedilmedi: ' . implode(', ', $errors) . '. Diğerleri kaydedildi.', 'danger') : flash('Kaydedildi.');
+    redirect($back);
 }
 
+$s   = $_GET['s'] ?? '';
+$sec = is_string($s) && isset($sections[$s]) ? $s : 'metin';
 admin_header('Site Ayarları');
 ?>
-<div class="admin-card">
-  <h2>Hakkımızda Görseli</h2>
-  <p class="hint">Hakkımızda bölümünde görünecek fotoğraf.</p>
-  <?php if (get_setting('about_image','')): ?>
-    <img src="<?= e(get_setting('about_image')) ?>" style="max-width:220px;border-radius:10px;margin-bottom:.8rem">
-  <?php endif; ?>
-  <form method="POST" enctype="multipart/form-data">
-    <?= csrf_field() ?>
-    <input type="hidden" name="action" value="about_image">
-    <div class="form-group"><input type="file" name="about_image" class="form-control" accept="image/*" required></div>
-    <button class="btn btn-outline btn-sm">Görseli Yükle</button>
-  </form>
-</div>
+<nav class="chips" aria-label="Ayar bölümleri">
+  <?php foreach ($sections as $key => $label): ?>
+    <a href="?s=<?= $key ?>" class="chip <?= $sec === $key ? 'active' : '' ?>"<?= $sec === $key ? ' aria-current="page"' : '' ?>><?= e($label) ?></a>
+  <?php endforeach; ?>
+</nav>
 
-<div class="admin-card">
-  <h2>Hero Videosu (sinematik)</h2>
-  <?php $hv = get_setting('hero_video', ''); $hvIsFile = str_starts_with($hv, '/uploads/'); ?>
-  <?php if ($hv): ?>
-    <p class="hint">Durum: <b style="color:var(--gold-dk)">aktif</b> — ana sayfa hero'su arka planda video oynatıyor.</p>
-    <video src="<?= e($hv) ?>" muted loop playsinline controls style="max-width:320px;border-radius:10px;margin-bottom:.8rem;display:block"></video>
-  <?php else: ?>
-    <p class="hint">Video yok — hero şu an bordo <b>banner</b> görünümünde. Sinematik arka plan için <b>kısa (5–15 sn), sessiz, yatay</b> bir MP4 yükleyin ya da https:// adresi girin. (Ses otomatik kapalı başlar; ziyaretçi açabilir.)</p>
-  <?php endif; ?>
-  <form method="POST" enctype="multipart/form-data">
-    <?= csrf_field() ?>
-    <input type="hidden" name="action" value="hero_video">
-    <div class="form-group"><label>Video dosyası (MP4 / WEBM — maks. 60MB)</label><input type="file" name="hero_video_file" class="form-control" accept="video/mp4,video/webm"></div>
-    <div class="form-group"><label>veya video adresi (https://...)</label><input type="text" name="hero_video_url" class="form-control" value="<?= e($hvIsFile ? '' : $hv) ?>" placeholder="https://.../hero.mp4"></div>
-    <p class="hint">İkisini de boş bırakıp kaydederseniz video kaldırılır, banner'a dönülür.</p>
-    <button class="btn btn-primary">Kaydet</button>
-  </form>
-</div>
-
-<div class="admin-card">
-  <h2>Hero Görseli</h2>
-  <?php $hi = get_setting('hero_image', '') ?: '/img/hero-default.jpg'; ?>
-  <p class="hint">Ana sayfa açılışının (hero) arka plan görseli. <b>Video yüklüyse video öncelikli</b>; video yoksa bu görsel gösterilir. Geniş/yatay, yüksek çözünürlüklü bir kare en iyisi.</p>
-  <img src="<?= e($hi) ?>?v=<?= ASSET_VER ?>" style="max-width:320px;border-radius:10px;margin-bottom:.8rem;display:block">
-  <form method="POST" enctype="multipart/form-data">
-    <?= csrf_field() ?>
-    <input type="hidden" name="action" value="hero_image_pic">
-    <div class="form-group"><input type="file" name="hero_image" class="form-control" accept="image/*"></div>
-    <p class="hint">Boş gönderip kaydederseniz varsayılan görsele döner.</p>
-    <button class="btn btn-primary">Kaydet</button>
-  </form>
-</div>
-
-<div class="admin-card">
-  <h2>Genel Ayarlar</h2>
-  <p class="hint">Marka adı, metinler ve iletişim bilgilerini buradan düzenleyin. Kaydedince site anında güncellenir.</p>
-  <form method="POST">
-    <?= csrf_field() ?>
-    <?php foreach ($fields as $key => [$label, $type]): $val = get_setting($key, ''); ?>
+<?php if (isset($fields[$sec])): ?>
+<div class="admin-card narrow">
+  <h2><?= e($sections[$sec]) ?></h2>
+  <form method="POST" data-warn>
+    <?= csrf_field() ?><input type="hidden" name="s" value="<?= $sec ?>">
+    <?php foreach ($fields[$sec] as $key => [$label, $type, $help]): $val = get_setting($key, ''); ?>
       <div class="form-group">
-        <label><?= e($label) ?></label>
+        <label for="f-<?= $key ?>"><?= e($label) ?></label>
         <?php if ($type === 'textarea'): ?>
-          <textarea name="<?= e($key) ?>" class="form-control"><?= e($val) ?></textarea>
+          <textarea id="f-<?= $key ?>" name="<?= $key ?>" class="form-control"><?= e($val) ?></textarea>
         <?php else: ?>
-          <input type="text" name="<?= e($key) ?>" class="form-control" value="<?= e($val) ?>">
+          <input id="f-<?= $key ?>" type="<?= $type ?>" name="<?= $key ?>" class="form-control" value="<?= e($val) ?>">
         <?php endif; ?>
+        <?php if ($help): ?><small class="help"><?= e($help) ?></small><?php endif; ?>
       </div>
     <?php endforeach; ?>
-    <button class="btn btn-primary">Kaydet</button>
+    <button class="btn-primary">Kaydet</button>
   </form>
+</div>
+<?php endif; ?>
+
+<?php if ($sec === 'gorsel'):
+  $video = get_setting('hero_video', '');
+  $hero  = get_setting('hero_image', '');
+  $about = get_setting('about_image', ''); ?>
+<div class="admin-card media">
+  <div class="media-now">
+    <?php if ($video): ?><video src="<?= e($video) ?>" muted loop playsinline controls preload="metadata"></video>
+    <?php else: ?><p class="media-none">Video yok</p><?php endif; ?>
+  </div>
+  <div>
+    <h2>Ana sayfa videosu</h2>
+    <p class="hint">Açılışta arka planda sessiz oynar. En iyisi yatay, 5–15 saniyelik bir MP4.</p>
+    <form method="POST" enctype="multipart/form-data">
+      <?= csrf_field() ?><input type="hidden" name="s" value="gorsel"><input type="hidden" name="action" value="hero_video">
+      <div class="form-group"><label for="hv">Video dosyası (MP4 veya WEBM, en fazla 60 MB)</label><input type="file" id="hv" name="hero_video_file" class="form-control" accept="video/mp4,video/webm"></div>
+      <div class="form-group"><label for="hu">ya da video adresi</label><input type="url" id="hu" name="hero_video_url" class="form-control" value="<?= e(str_starts_with($video, 'https://') ? $video : '') ?>" placeholder="https://"></div>
+      <button class="btn-primary">Videoyu değiştir</button>
+    </form>
+    <form method="POST" class="media-more">
+      <?= csrf_field() ?><input type="hidden" name="s" value="gorsel">
+      <?php if ($video !== DEFAULT_VIDEO && is_file(dirname(__DIR__) . DEFAULT_VIDEO)): ?><button class="link-btn" name="action" value="hero_video_default">Hazır videoya dön</button><?php endif; ?>
+      <?php if ($video): ?><button class="link-btn danger" name="action" value="hero_video_remove" data-confirm="Video kaldırılsın mı? Ana sayfada kapak görseli görünür.">Videoyu kaldır</button><?php endif; ?>
+    </form>
+  </div>
 </div>
 
-<div class="admin-card">
-  <h2>Instagram Canlı Grid</h2>
-  <?php $igTok = get_setting('ig_token',''); $igLive = $igTok ? ig_media(8) : []; $igAt = (int) get_setting('ig_cache_at','0'); ?>
-  <?php if ($igTok && $igLive): ?>
-    <p class="hint">Durum: <b style="color:var(--gold-dk)"><?= count($igLive) ?> gönderi</b> canlı çekiliyor<?= $igAt ? ' — son güncelleme ' . e(date('d.m.Y H:i', $igAt)) : '' ?>. Ana sayfadaki grid otomatik güncellenir (1 saatte bir tazelenir).</p>
-  <?php elseif ($igTok): ?>
-    <p class="hint" style="color:var(--gold-dk)">Token kayıtlı ama gönderi çekilemiyor — token geçersiz/süresi dolmuş olabilir. Yeniden alıp yapıştırın.</p>
-  <?php else: ?>
-    <p class="hint">Token yok — grid şu an <b>galeriden</b> besleniyor. Canlı Instagram akışı için uzun ömürlü erişim token'ı yapıştırın.</p>
-  <?php endif; ?>
-  <p class="hint">Token nasıl alınır: Meta için Instagram <b>İşletme/Creator</b> hesabı → developers.facebook.com'da uygulama → Instagram ürünü → uzun ömürlü (60 gün) erişim token'ı. Token 60 günde bir otomatik yenilenir; çalışmazsa buradan yenisini yapıştırın.</p>
+<div class="admin-card media">
+  <div class="media-now"><img src="<?= e($hero ?: DEFAULT_HERO) ?>?v=<?= ASSET_VER ?>" alt="Şu anki kapak görseli"></div>
+  <div>
+    <h2>Kapak görseli</h2>
+    <p class="hint">Video yüklenene kadar ya da video yokken görünür. Yatay bir fotoğraf seçin.</p>
+    <form method="POST" enctype="multipart/form-data">
+      <?= csrf_field() ?><input type="hidden" name="s" value="gorsel"><input type="hidden" name="action" value="hero_image">
+      <div class="form-group"><input type="file" name="hero_image" class="form-control" accept="image/*" required aria-label="Kapak görseli seç"></div>
+      <button class="btn-primary">Görseli değiştir</button>
+    </form>
+    <?php if ($hero): ?>
+    <form method="POST" class="media-more" data-confirm="Kapak görseli varsayılana dönsün mü?">
+      <?= csrf_field() ?><input type="hidden" name="s" value="gorsel"><button class="link-btn" name="action" value="hero_image_reset">Varsayılana dön</button>
+    </form>
+    <?php endif; ?>
+  </div>
+</div>
+
+<div class="admin-card media">
+  <div class="media-now">
+    <?php if ($about): ?><img src="<?= e($about) ?>" alt="Şu anki Hakkımızda fotoğrafı"><?php else: ?><p class="media-none">Fotoğraf yok</p><?php endif; ?>
+  </div>
+  <div>
+    <h2>Hakkımızda fotoğrafı</h2>
+    <p class="hint">Hakkımızda bölümünde metnin yanında görünür.</p>
+    <form method="POST" enctype="multipart/form-data">
+      <?= csrf_field() ?><input type="hidden" name="s" value="gorsel"><input type="hidden" name="action" value="about_image">
+      <div class="form-group"><input type="file" name="about_image" class="form-control" accept="image/*" required aria-label="Hakkımızda fotoğrafı seç"></div>
+      <button class="btn-primary">Fotoğrafı değiştir</button>
+    </form>
+  </div>
+</div>
+<?php endif; ?>
+
+<?php if ($sec === 'baglanti'): $has = get_setting('ig_token', '') !== ''; $live = $has ? ig_media(8) : []; ?>
+<div class="admin-card narrow">
+  <h2>Instagram gönderileri</h2>
+  <p class="hint"><?php
+    if ($live)     echo 'Bağlı. Son ' . count($live) . ' gönderi ana sayfada kendiliğinden güncelleniyor.';
+    elseif ($has)  echo 'Anahtar kayıtlı ama gönderi gelmiyor. Süresi dolmuş olabilir, yenisini yapıştırın.';
+    else           echo 'Bağlı değil. Ana sayfada elle seçilmiş gönderiler görünüyor. Son gönderilerin kendiliğinden gelmesi için erişim anahtarı gerekir.';
+  ?></p>
   <form method="POST">
-    <?= csrf_field() ?>
-    <input type="hidden" name="action" value="ig_token">
+    <?= csrf_field() ?><input type="hidden" name="s" value="baglanti">
     <div class="form-group">
-      <label>Instagram Uzun Ömürlü Erişim Token</label>
-      <textarea name="ig_token" class="form-control" placeholder="IGAA… (boş bırakırsan grid galeriye döner)"><?= e($igTok) ?></textarea>
+      <label for="ig">Erişim anahtarı (token)</label>
+      <input type="password" id="ig" name="ig_token" class="form-control" autocomplete="off" placeholder="<?= $has ? 'Kayıtlı. Değiştirmek için yenisini yapıştırın' : 'IGAA…' ?>">
+      <small class="help">Instagram hesabı İşletme veya İçerik Üretici olmalı. Anahtar developers.facebook.com üzerinden alınır.</small>
     </div>
-    <button class="btn btn-primary">Kaydet &amp; Bağla</button>
+    <button class="btn-primary" name="action" value="ig_token"><?= $has ? 'Anahtarı değiştir' : 'Bağla' ?></button>
+    <?php if ($has): ?><button class="link-btn danger" name="action" value="ig_remove" data-confirm="Instagram bağlantısı kaldırılsın mı?">Bağlantıyı kaldır</button><?php endif; ?>
   </form>
 </div>
+<?php endif; ?>
 <?php admin_footer(); ?>

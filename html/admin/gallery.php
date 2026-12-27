@@ -1,126 +1,141 @@
 <?php
 require_once __DIR__ . '/_layout.php';
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    csrf_verify();
-    $action = $_POST['action'] ?? '';
+const GALLERY_ORDER = 'ORDER BY sort_order, id DESC';
 
-    if ($action === 'add') {
-        $cat = array_key_exists($_POST['category'] ?? '', all_cats()) ? $_POST['category'] : 'genel';
-        $added = 0;
-        if (!empty($_FILES['images']['name'][0])) {
-            foreach ($_FILES['images']['tmp_name'] as $i => $tmp) {
-                $file = [
-                    'tmp_name' => $tmp,
-                    'error'    => $_FILES['images']['error'][$i],
-                    'size'     => $_FILES['images']['size'][$i],
-                ];
-                $path = upload_image($file, 'galeri');
-                if ($path) {
-                    db()->prepare('INSERT INTO gallery (category,image,caption,sort_order) VALUES (?,?,?,?)')
-                        ->execute([$cat, $path, '', $i]);
-                    $added++;
-                }
-            }
-        }
-        flash($added ? "$added görsel \"".cat_label($cat)."\" kategorisine eklendi." : 'Geçerli görsel seçilmedi (JPG, PNG, WEBP — maks. 25MB).', $added ? 'success' : 'danger');
-    }
+function gallery_cat(string $slug): string { return array_key_exists($slug, all_cats()) ? $slug : 'genel'; }
 
-    if ($action === 'update') {
-        $cat = array_key_exists($_POST['category'] ?? '', all_cats()) ? $_POST['category'] : 'genel';
-        db()->prepare('UPDATE gallery SET category=?, caption=?, featured=?, sort_order=? WHERE id=?')
-            ->execute([$cat, mb_substr(trim($_POST['caption'] ?? ''),0,255), isset($_POST['featured'])?1:0, (int)($_POST['sort_order']??0), (int)$_POST['id']]);
-        flash('Görsel güncellendi.');
-    }
-
-    if ($action === 'delete') {
-        $st = db()->prepare('SELECT image FROM gallery WHERE id=?');
-        $st->execute([(int)$_POST['id']]);
-        delete_upload($st->fetchColumn());
-        db()->prepare('DELETE FROM gallery WHERE id=?')->execute([(int)$_POST['id']]);
-        flash('Görsel silindi.');
-    }
-    redirect('/admin/gallery.php' . (isset($_POST['f']) ? '?f='.urlencode($_POST['f']) : ''));
+// Seçili fotoğraf numaraları: "12,7,31"
+function gallery_ids(): array {
+    return array_values(array_unique(array_filter(array_map('intval', explode(',', post_str('ids'))), fn($i) => $i > 0)));
 }
 
-$filter = array_key_exists($_GET['f'] ?? '', all_cats()) ? $_GET['f'] : '';
-$sql = 'SELECT * FROM gallery' . ($filter ? ' WHERE category=' . db()->quote($filter) : '') . ' ORDER BY featured DESC, sort_order, id DESC';
-$items = db()->query($sql)->fetchAll();
-$total = (int) db()->query('SELECT COUNT(*) FROM gallery')->fetchColumn();
+// ── Kaydetme istekleri (js/admin-gallery.js → JSON) ────────────
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_verify();
+    session_write_close();   // aynı anda gelen yüklemeler birbirini beklemesin
+    $ids = gallery_ids();
+    $in  = implode(',', array_fill(0, count($ids), '?'));
+
+    switch (post_str('action')) {
+        case 'upload':
+            $path = upload_image($_FILES['image'] ?? [], 'galeri');
+            if (!$path) json_out(['ok' => false, 'error' => 'Dosya açılamadı. JPG, PNG veya WEBP olmalı, en fazla 25 MB.'], 422);
+            $cat = gallery_cat(post_str('category'));
+            // Yeni fotoğraf en başa gelir
+            $top = (int) db()->query('SELECT COALESCE(MIN(sort_order),1)-1 FROM gallery')->fetchColumn();
+            db()->prepare('INSERT INTO gallery (category,image,caption,sort_order) VALUES (?,?,?,?)')->execute([$cat, $path, '', $top]);
+            json_out(['ok' => true, 'item' => ['id' => (int) db()->lastInsertId(), 'image' => $path, 'category' => $cat]]);
+
+        case 'caption':
+            db()->prepare('UPDATE gallery SET caption=? WHERE id=?')->execute([mb_substr(trim(post_str('caption')), 0, 255), $ids[0] ?? 0]);
+            json_out(['ok' => true]);
+
+        case 'move':
+            if ($ids) db()->prepare("UPDATE gallery SET category=? WHERE id IN ($in)")->execute([gallery_cat(post_str('category')), ...$ids]);
+            json_out(['ok' => true]);
+
+        case 'delete':
+            if ($ids) {
+                $st = db()->prepare("SELECT image FROM gallery WHERE id IN ($in)");
+                $st->execute($ids);
+                $images = $st->fetchAll(PDO::FETCH_COLUMN);
+                db()->prepare("DELETE FROM gallery WHERE id IN ($in)")->execute($ids);
+                foreach ($images as $image) delete_upload($image);
+            }
+            json_out(['ok' => true]);
+
+        case 'order':
+            // Yalnızca gönderilenler kendi aralarında yer değiştirir: kategori süzgeci
+            // açıkken yapılan sıralama diğer fotoğrafların yerini bozmaz.
+            db()->beginTransaction();
+            $all  = array_map('intval', db()->query('SELECT id FROM gallery ' . GALLERY_ORDER . ' FOR UPDATE')->fetchAll(PDO::FETCH_COLUMN));
+            $new  = array_values(array_intersect($ids, $all));
+            $sent = array_flip($new);
+            $next = 0;
+            $up   = db()->prepare('UPDATE gallery SET sort_order=? WHERE id=?');
+            foreach ($all as $i => $id) $up->execute([$i + 1, isset($sent[$id]) ? $new[$next++] : $id]);
+            db()->commit();
+            json_out(['ok' => true]);
+    }
+    json_out(['ok' => false, 'error' => 'Bilinmeyen işlem.'], 400);
+}
+
+// Fotoğraf kartı. $g boşsa JS'in yeni yüklemeler için kopyaladığı şablon.
+function gallery_tile(array $g = []): void { ?>
+  <div class="ph" data-id="<?= (int) ($g['id'] ?? 0) ?>">
+    <div class="ph-img">
+      <?php if ($g): ?><img src="<?= e($g['image']) ?>" alt="" loading="lazy" draggable="false"><?php else: ?><img alt="" draggable="false"><?php endif; ?>
+      <label class="ph-check"><input type="checkbox" aria-label="Fotoğrafı seç"></label>
+      <span class="ph-bar"><i></i></span>
+      <span class="ph-err"></span>
+    </div>
+    <input type="text" class="ph-cap" value="<?= e($g['caption'] ?? '') ?>" placeholder="Başlık ekle" maxlength="255" aria-label="Fotoğraf başlığı">
+    <select class="ph-cat" aria-label="Kategori">
+      <?php foreach (all_cats() as $slug => $label): ?>
+        <option value="<?= e($slug) ?>"<?= ($g['category'] ?? '') === $slug ? ' selected' : '' ?>><?= e($label) ?></option>
+      <?php endforeach; ?>
+    </select>
+  </div>
+<?php }
+
+$f      = $_GET['f'] ?? '';
+$filter = is_string($f) && array_key_exists($f, all_cats()) ? $f : '';
+$st     = db()->prepare('SELECT * FROM gallery' . ($filter ? ' WHERE category=?' : '') . ' ' . GALLERY_ORDER);
+$st->execute($filter ? [$filter] : []);
+$items  = $st->fetchAll();
+$counts = array_column(db()->query('SELECT category, COUNT(*) c FROM gallery GROUP BY category')->fetchAll(), 'c', 'category');
 
 admin_header('Galeri');
 ?>
-<div class="admin-card">
-  <h2>Görsel Yükle</h2>
-  <p class="hint">Yaptığınız işlerin fotoğraflarını seçip bir kategoriye yükleyin. Birden fazla görsel aynı anda seçilebilir. Görseller otomatik küçültülür.</p>
-  <form method="POST" enctype="multipart/form-data">
-    <?= csrf_field() ?>
-    <input type="hidden" name="action" value="add">
-    <div class="form-row">
-      <div class="form-group">
-        <label>Kategori</label>
-        <select name="category" class="form-control">
-          <?php foreach (all_cats() as $slug=>$label): ?>
-            <option value="<?= e($slug) ?>"><?= e($label) ?></option>
-          <?php endforeach; ?>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>Fotoğraflar (çoklu seçebilirsiniz)</label>
-        <input type="file" name="images[]" class="form-control" accept="image/*" multiple required>
-      </div>
-    </div>
-    <button class="btn btn-primary">Yükle</button>
-  </form>
+<div class="drop" id="drop">
+  <div class="drop-text">
+    <h2>Fotoğraf yükle</h2>
+    <p>Fotoğrafları bu sayfaya sürükleyip bırakın ya da seçin. İstediğiniz kadar seçebilirsiniz, boyutları otomatik küçültülür.</p>
+  </div>
+  <div class="drop-act">
+    <?php if ($filter): ?>
+      <input type="hidden" id="upCat" value="<?= e($filter) ?>">
+      <span class="drop-cat"><?= e(cat_label($filter)) ?> kategorisine eklenir</span>
+    <?php else: ?>
+      <label class="drop-cat" for="upCat">Kategori</label>
+      <select id="upCat" class="form-control">
+        <?php foreach (all_cats() as $slug => $label): ?><option value="<?= e($slug) ?>"><?= e($label) ?></option><?php endforeach; ?>
+      </select>
+    <?php endif; ?>
+    <label class="btn-primary drop-btn">Fotoğraf seç<input type="file" id="upFiles" accept="image/*,.heic,.heif" multiple data-raw></label>
+  </div>
+  <p class="drop-status" id="upStatus" role="status" hidden></p>
 </div>
 
-<div class="admin-card">
-  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem;margin-bottom:1rem">
-    <h2 style="margin:0"><?= $filter ? e(cat_label($filter)) : 'Tüm Görseller' ?> (<?= count($items) ?>)</h2>
-    <div style="display:flex;gap:.4rem;flex-wrap:wrap">
-      <a href="/admin/gallery.php" class="chip <?= $filter===''?'active':'' ?>" style="text-decoration:none">Tümü (<?= $total ?>)</a>
-      <?php foreach (all_cats() as $slug=>$label): ?>
-        <a href="?f=<?= e($slug) ?>" class="chip <?= $filter===$slug?'active':'' ?>" style="text-decoration:none"><?= e($label) ?></a>
-      <?php endforeach; ?>
-    </div>
-  </div>
+<nav class="chips" aria-label="Kategori süzgeci">
+  <a href="/admin/gallery.php" class="chip <?= $filter === '' ? 'active' : '' ?>">Tümü <b><?= array_sum($counts) ?></b></a>
+  <?php foreach (all_cats() as $slug => $label): ?>
+    <a href="?f=<?= e($slug) ?>" class="chip <?= $filter === $slug ? 'active' : '' ?>"><?= e($label) ?> <b><?= (int) ($counts[$slug] ?? 0) ?></b></a>
+  <?php endforeach; ?>
+</nav>
 
-  <?php if ($items): ?>
-  <div class="admin-grid">
-    <?php foreach ($items as $g): ?>
-      <div class="cell">
-        <img src="<?= e($g['image']) ?>" alt="">
-        <div class="cell-body">
-          <form method="POST" style="display:grid;gap:.45rem">
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="update">
-            <input type="hidden" name="id" value="<?= $g['id'] ?>">
-            <input type="hidden" name="f" value="<?= e($filter) ?>">
-            <select name="category" class="form-control" style="padding:.45rem;font-size:.82rem">
-              <?php foreach (all_cats() as $slug=>$label): ?>
-                <option value="<?= e($slug) ?>" <?= $g['category']===$slug?'selected':'' ?>><?= e($label) ?></option>
-              <?php endforeach; ?>
-            </select>
-            <input type="text" name="caption" class="form-control" placeholder="Başlık (ops.)" value="<?= e($g['caption']) ?>" style="padding:.45rem;font-size:.82rem">
-            <label style="display:flex;align-items:center;gap:.4rem;font-size:.82rem;color:var(--muted)">
-              <input type="checkbox" name="featured" value="1" <?= $g['featured']?'checked':'' ?>> Öne çıkar (hero)
-            </label>
-            <div style="display:flex;gap:.4rem">
-              <input type="number" name="sort_order" class="form-control" value="<?= (int)$g['sort_order'] ?>" title="Sıra" style="padding:.45rem;width:64px;font-size:.82rem">
-              <button class="btn btn-outline btn-icon" type="submit" style="flex:1">Kaydet</button>
-            </div>
-          </form>
-          <form method="POST" data-confirm="Bu görseli silmek istediğinize emin misiniz?" style="margin-top:.4rem">
-            <?= csrf_field() ?>
-            <input type="hidden" name="action" value="delete">
-            <input type="hidden" name="id" value="<?= $g['id'] ?>">
-            <input type="hidden" name="f" value="<?= e($filter) ?>">
-            <button class="btn btn-danger btn-icon btn-block" type="submit">Sil</button>
-          </form>
-        </div>
-      </div>
-    <?php endforeach; ?>
-  </div>
-  <?php else: ?><p style="color:var(--muted)">Bu kategoride henüz görsel yok. Yukarıdan yükleyin.</p><?php endif; ?>
+<div class="g-bar" id="gBar"<?= $items ? '' : ' hidden' ?>>
+  <p class="mouse">Sırayı değiştirmek için fotoğrafı sürükleyin, seçmek için tıklayın. Değişiklikler kendiliğinden kaydedilir.</p>
+  <p class="touch">Sırayı değiştirmek için fotoğrafa basılı tutup sürükleyin, seçmek için dokunun. Değişiklikler kendiliğinden kaydedilir.</p>
+  <button type="button" class="link-btn" id="selAll">Tümünü seç</button>
 </div>
-<?php admin_footer(); ?>
+
+<div class="ph-grid" id="phGrid" data-filter="<?= e($filter) ?>">
+  <?php foreach ($items as $g) gallery_tile($g); ?>
+</div>
+<p class="ph-empty" id="phEmpty"<?= $items ? ' hidden' : '' ?>><?= $filter ? 'Bu kategoride henüz fotoğraf yok.' : 'Galeride henüz fotoğraf yok. İlk fotoğrafları yukarıdan yükleyin.' ?></p>
+<template id="phTpl"><?php gallery_tile(); ?></template>
+
+<div class="bulk" id="bulk" role="toolbar" aria-label="Seçili fotoğraflar" hidden>
+  <b id="bulkN"></b>
+  <select id="bulkCat" class="form-control" aria-label="Seçilenleri kategoriye taşı">
+    <option value="">Kategoriye taşı…</option>
+    <?php foreach (all_cats() as $slug => $label): ?><option value="<?= e($slug) ?>"><?= e($label) ?></option><?php endforeach; ?>
+  </select>
+  <button type="button" data-bulk="first">Başa al</button>
+  <button type="button" data-bulk="last">Sona al</button>
+  <button type="button" data-bulk="delete" class="danger">Sil</button>
+  <button type="button" data-bulk="clear">Vazgeç</button>
+</div>
+<?php admin_footer(['vendor/sortable.min.js', 'admin-gallery.js']); ?>
