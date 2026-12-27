@@ -21,7 +21,7 @@ function flash(string $msg, string $type = 'success'): void {
 }
 
 function unread_count(): int {
-    try { return (int) db()->query('SELECT COUNT(*) FROM messages WHERE is_read=0')->fetchColumn(); }
+    try { return (int) db()->query('SELECT COUNT(*) FROM messages WHERE is_read=0 AND spam_why=\'\'')->fetchColumn(); }
     catch (Throwable) { return 0; }
 }
 

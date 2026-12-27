@@ -1,3 +1,7 @@
+// İletişim formunu bir insan mı dolduruyor? (bkz. config.php spam_why_visit)
+document.querySelectorAll('input[name=elle]').forEach(el =>
+  ['pointerdown', 'keydown', 'input'].forEach(ev => el.form.addEventListener(ev, e => { if (e.isTrusted) el.value = '1'; })));
+
 // ── Yükleme animasyonu ──
 requestAnimationFrame(() => document.body.classList.add('loaded'));
 

@@ -43,6 +43,7 @@ CREATE TABLE IF NOT EXISTS messages (
     event_date VARCHAR(30) DEFAULT '',
     message    TEXT,
     is_read    TINYINT(1) DEFAULT 0,
+    spam_why   VARCHAR(80) NOT NULL DEFAULT '',
     created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
     INDEX idx_read (is_read)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

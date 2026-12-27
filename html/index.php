@@ -2,6 +2,7 @@
 require_once __DIR__ . '/config.php';
 session_start();
 ensure_schema();
+$_SESSION['first_visit'] ??= time();   // bkz. spam_why_visit()
 
 // ── İletişim formu ─────────────────────────────────────────────
 $formMsg = ''; $formOk = false;
@@ -20,15 +21,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['form'] ?? '') === 'contact
         http_response_code(429);
         $formMsg = t('form_limit');
     } else {
-        db()->prepare('INSERT INTO messages (name,phone,email,event_type,event_date,message) VALUES (?,?,?,?,?,?)')
+        $why = spam_why_text($name, $msg) ?: spam_why_visit();
+        db()->prepare('INSERT INTO messages (name,phone,email,event_type,event_date,message,spam_why) VALUES (?,?,?,?,?,?,?)')
             ->execute([mb_substr($name,0,120), mb_substr($phone,0,40), mb_substr($email,0,190),
-                       mb_substr($etype,0,60), mb_substr($edate,0,30), mb_substr($msg,0,2000)]);
+                       mb_substr($etype,0,60), mb_substr($edate,0,30), mb_substr($msg,0,2000), $why]);
         $site = get_setting('site_name', 'Design Factory');
         $body = "<h3>Yeni teklif talebi — $site</h3><ul>"
               . "<li><b>Ad:</b> " . e($name) . "</li><li><b>Telefon:</b> " . e($phone) . "</li>"
               . "<li><b>E-posta:</b> " . e($email) . "</li><li><b>Organizasyon:</b> " . e($etype) . "</li>"
               . "<li><b>Tarih:</b> " . e($edate) . "</li><li><b>Mesaj:</b> " . nl2br(e($msg)) . "</li></ul>";
-        @send_mail("Yeni teklif talebi — $site", $body, $email ?: null);
+        if ($why === '') @send_mail("Yeni teklif talebi — $site", $body, $email ?: null);   // şüpheli mesaj yalnızca panele düşer
         $formOk = true;
         $formMsg = t('form_ok');
     }
@@ -392,6 +394,7 @@ $lines = $n <= 2 ? [implode(' ', $words)] : array_map(fn($c)=>implode(' ',$c), a
         <form method="POST" action="#iletisim">
           <?= csrf_field() ?>
           <input type="hidden" name="form" value="contact">
+          <input type="hidden" name="elle" value="">
           <div style="position:absolute;left:-9999px"><label>Web<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
           <div class="fg"><label><?= t('form_name') ?></label><input type="text" name="name" class="ctrl" required value="<?= e(post_str('name')) ?>"></div>
           <div class="form-row">

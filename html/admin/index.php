@@ -3,9 +3,9 @@ require_once __DIR__ . '/_layout.php';
 
 $galCount = (int) db()->query('SELECT COUNT(*) FROM gallery')->fetchColumn();
 $svcCount = (int) db()->query('SELECT COUNT(*) FROM services')->fetchColumn();
-$msgCount = (int) db()->query('SELECT COUNT(*) FROM messages')->fetchColumn();
+$msgCount = (int) db()->query("SELECT COUNT(*) FROM messages WHERE spam_why=''")->fetchColumn();
 $unread   = unread_count();
-$recent   = db()->query('SELECT * FROM messages ORDER BY created_at DESC LIMIT 5')->fetchAll();
+$recent   = db()->query("SELECT * FROM messages WHERE spam_why='' ORDER BY created_at DESC LIMIT 5")->fetchAll();
 
 admin_header('Panel');
 ?>

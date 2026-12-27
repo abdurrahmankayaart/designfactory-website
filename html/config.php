@@ -11,7 +11,7 @@ define('ADMIN_PASSWORD', trim((string) getenv('ADMIN_PASSWORD')));   // boşsa p
 define('SITE_URL', rtrim(getenv('SITE_URL') ?: 'http://localhost:3000', '/'));
 define('UPLOAD_DIR', __DIR__ . '/uploads');
 define('MAIL_AUTOLOAD', dirname(__DIR__) . '/vendor/autoload.php');   // PHPMailer, web kökünün dışında (bkz. Dockerfile)
-define('ASSET_VER', '42');  // tüm sayfalarda tek cache-busting sürümü
+define('ASSET_VER', '43');  // tüm sayfalarda tek cache-busting sürümü
 
 // ── Galeri / hizmet kategorileri (slug => Görünen ad) ──────────
 const CATEGORIES = [
@@ -172,6 +172,18 @@ function ensure_schema(): void {
             INDEX idx_rl_time (created_at)
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
     } catch (Throwable $e) { error_log('rate_limits migrasyon: ' . $e->getMessage()); }
+
+    // Eklemeli migrasyon — şüpheli mesaj nedeni ('' = normal mesaj). Sütun ilk eklendiğinde eski mesajlar da süzülür.
+    try {
+        if (!db()->query("SHOW COLUMNS FROM messages LIKE 'spam_why'")->fetch()) {
+            db()->exec("ALTER TABLE messages ADD COLUMN spam_why VARCHAR(80) NOT NULL DEFAULT ''");
+            $mark = db()->prepare('UPDATE messages SET spam_why=? WHERE id=?');
+            foreach (db()->query('SELECT id, name, message FROM messages')->fetchAll() as $m) {
+                $why = spam_why_text($m['name'], (string) $m['message']);
+                if ($why !== '') $mark->execute([$why, $m['id']]);
+            }
+        }
+    } catch (Throwable $e) { error_log('spam_why migrasyon: ' . $e->getMessage()); }
 }
 
 // ── Ayar okuma/yazma ───────────────────────────────────────────
@@ -398,6 +410,47 @@ function maps_embed_src(string $code): string {
 function post_str(string $key): string {
     $v = $_POST[$key] ?? '';
     return is_string($v) ? $v : '';
+}
+
+// ── Spam süzgeci ───────────────────────────────────────────────
+// İkisi de şüphe nedenini, şüphe yoksa '' döner. Şüpheli mesaj silinmez; panelde ayrı sekmeye düşer.
+
+// İçerik: yabancı bağlantı ya da reklam teklifi. Müşterinin örnek dekor için atabileceği
+// Pinterest, Instagram, harita gibi bağlantılar, .tr adresleri ve kendi sayfalarımız serbest.
+function spam_why_text(string $name, string $message): string {
+    $t   = mb_strtolower($name . "\n" . $message);
+    $t   = preg_replace('/[^\s@]+@[^\s@]+/u', ' ', $t) ?? $t;   // e-posta adresi bağlantı sayılmaz
+    $own = preg_replace('/^www\./', '', (string) parse_url(SITE_URL, PHP_URL_HOST));
+    $ok  = '~(^|\.)(instagram\.com|pinterest\.[a-z.]+|pin\.it|tiktok\.com|youtube\.com|youtu\.be|facebook\.com|wa\.me'
+         . '|(maps|drive|photos)\.google\.com|app\.goo\.gl|icloud\.com|wetransfer\.com|we\.tl|canva\.com|dugun\.com'
+         . '|gmail\.com|hotmail\.com|outlook\.com|yahoo\.com|tr)$~';
+
+    $link = '~(https?://|www\.)([^\s/?#:<>"\'()]+)([^\s<>"\'()]*)~u';
+    preg_match_all($link, $t, $m, PREG_SET_ORDER);
+    foreach ($m as [, $scheme, $host, $path]) {
+        $host = rtrim(preg_replace('/^www\./', '', $host), '.,;!');
+        if ($host === $own) {   // tarayıcıdan kopyalanan adresimiz https'tir ve var olan bir sayfayı gösterir
+            if ($scheme !== 'http://' && preg_match('~^/?([.,;!?#]|$|(is|blog)/)~', $path)) continue;
+        } elseif (preg_match($ok, $host) || ($host === 'google.com' && str_starts_with($path, '/maps'))) continue;
+        return 'İçinde bağlantı var';
+    }
+    $rest = preg_replace($link, ' ', $t) ?? $t;
+    preg_match_all('~(?<![\w.-])(?:[a-z0-9-]+\.)+(?:com|net|org|info|biz|live|xyz|shop|store|io|ru|cn|click|agency|digital)(?!\.?[\w-])~u', $rest, $m);
+    foreach ($m[0] as $host) {
+        if ($host !== $own && !preg_match($ok, $host)) return 'İçinde bağlantı var';
+    }
+    if (preg_match('~\bseo\b|search (engine optimi|index)|google\S* (ranking|index)|top google|(first|top) (page )?(of|on) google|backlink'
+                 . '|guest post|website\S* (visibility|traffic|ranking|redesign)|online casino|bitcoin|\bcrypto|\bforex\b|viagra~u', $t)) {
+        return 'Reklam teklifi';
+    }
+    return '';
+}
+
+// Gönderiliş biçimi: formda hiç tuşa basılmamış/dokunulmamış (bkz. js/main.js) ya da saniyeler içinde gönderilmiş.
+function spam_why_visit(): string {
+    if (post_str('elle') !== '1') return 'Form elle doldurulmamış';
+    if (time() - (int) ($_SESSION['first_visit'] ?? time()) < 4) return 'Form açılır açılmaz gönderilmiş';
+    return '';
 }
 
 // ── CSRF ───────────────────────────────────────────────────────
